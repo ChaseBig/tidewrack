@@ -42,7 +42,7 @@ SAMPLES = [
         ("  100 Example\t  Way \n", "100exampleway"),
         ("MG/DL", "mgdl"),
         ("ＣＡＳＥＹ", "casey"),
-        ("test​well", "testwell"),
+        ("test\N{ZERO WIDTH SPACE}well", "testwell"),
         ("07/08/2026", "20260708"),
         ("7/8/2026", "20260708"),
         ("27.50", "275"),

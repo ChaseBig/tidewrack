@@ -155,7 +155,7 @@ def _break_result_own_code(p: Payloads) -> None:
 
 
 def _break_detail_biomarker(p: Payloads) -> None:
-    p[2][0]["biomarkerId"] = "00000000-0000-4000-8000-000000000000"
+    p[2][0]["biomarkerId"] = "0000000a-000b-4a00-8b00-0000c0000000"
 
 
 def _break_detail_listed(p: Payloads) -> None:
@@ -167,7 +167,7 @@ def _break_detail_unlisted(p: Payloads) -> None:
 
 
 def _break_critical_self(p: Payloads) -> None:
-    _first_critical(p)["sexSpecificId"] = "00000000-0000-4000-8000-000000000000"
+    _first_critical(p)["sexSpecificId"] = "0000000a-000b-4a00-8b00-0000c0000000"
 
 
 def _break_critical_other_row(p: Payloads) -> None:
@@ -175,7 +175,7 @@ def _break_critical_other_row(p: Payloads) -> None:
 
 
 def _break_one_patient(p: Payloads) -> None:
-    p[0][1]["patient"] = {**p[0][1]["patient"], "id": "00000000-0000-4000-8000-000000000000"}
+    p[0][1]["patient"] = {**p[0][1]["patient"], "id": "0000000a-000b-4a00-8b00-0000c0000000"}
 
 
 def _break_one_provider(p: Payloads) -> None:
@@ -183,7 +183,7 @@ def _break_one_provider(p: Payloads) -> None:
 
 
 def _break_package_id(p: Payloads) -> None:
-    p[0][2]["visits"][0]["packages"][0]["id"] = "00000000-0000-4000-8000-000000000000"
+    p[0][2]["visits"][0]["packages"][0]["id"] = "0000000a-000b-4a00-8b00-0000c0000000"
 
 
 def _break_category_id(p: Payloads) -> None:
@@ -199,7 +199,7 @@ def _break_unique_requisition(p: Payloads) -> None:
 
 
 def _break_record_result(p: Payloads) -> None:
-    p[3]["data"]["biomarkerResultsRecord"][0]["currentResult"]["id"] = "00000000-0000-4000-8000-000000000000"
+    p[3]["data"]["biomarkerResultsRecord"][0]["currentResult"]["id"] = "0000000a-000b-4a00-8b00-0000c0000000"
 
 
 def _break_record_requisition(p: Payloads) -> None:
@@ -252,7 +252,7 @@ def test_a_problem_line_never_carries_an_id() -> None:
     ids = {r["id"] for req in p[0] for v in req["visits"] for r in v["biomarkerResults"]} | {d["id"] for d in p[2]} | {c["id"] for c in p[1]}
     found = reference_problems(*p)
     assert len(found) == 2
-    assert not any(i in line for line in found for i in ids | {"00000000-0000-4000-8000-000000000000"})
+    assert not any(i in line for line in found for i in ids | {"0000000a-000b-4a00-8b00-0000c0000000"})
 
 
 @pytest.mark.parametrize("position", [0, 1, 2])

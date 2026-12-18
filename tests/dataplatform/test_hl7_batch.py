@@ -107,7 +107,7 @@ def test_a_refused_file_and_a_file_with_no_envelope_are_answered_with_what_their
     ((FHS, BHS, "PID|1||member-1", *oru("M-1"), "BTS|1", "FTS|1"), "'PID' outside any message: a file holds FHS, BHS, messages that each start with MSH, BTS and FTS"),
     ((FHS, BHS, "BTS|0", "FTS|1"), "the file holds no message"),
     ((), "the file holds no message"),
-    (("﻿" + FHS, BHS, *oru("M-1"), "BTS|1", "FTS|1"), "the file starts with a byte order mark (U+FEFF); the sender or the transport removes it"),
+    (("\N{ZERO WIDTH NO-BREAK SPACE}" + FHS, BHS, *oru("M-1"), "BTS|1", "FTS|1"), "the file starts with a byte order mark (U+FEFF); the sender or the transport removes it"),
     (("\x0b" + FHS, BHS, *oru("M-1"), "BTS|1", "FTS|1"), "the file starts with an MLLP start byte (0x0B); MLLP frames a message on a connection, not a file"),
 ])
 def test_a_file_that_is_not_whole_is_refused_by_name_and_no_message_of_it_is_received(lines: tuple[str, ...], named: str) -> None:
@@ -227,7 +227,7 @@ def test_split_raises_its_own_error_for_a_batch_with_no_trailer() -> None:
         split(BHS + "\r" + "\r".join(oru("M-1")))
 
 
-PIECES = [FHS, BHS, "BTS|1", "BTS|2", "BTS", "FTS|1", "FTS", "PID|1", "\x0b", "\x1c", "﻿", "", *oru("M-1")]
+PIECES = [FHS, BHS, "BTS|1", "BTS|2", "BTS", "FTS|1", "FTS", "PID|1", "\x0b", "\x1c", "\N{ZERO WIDTH NO-BREAK SPACE}", "", *oru("M-1")]
 
 
 @given(st.lists(st.sampled_from(PIECES), max_size=14), st.sampled_from(["\r", "\n", "\r\n", ""]))

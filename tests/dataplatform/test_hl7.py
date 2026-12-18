@@ -104,7 +104,7 @@ def test_msh_declares_the_encoding() -> None:
 
 @pytest.mark.parametrize("text, named", [
     ("\x0bMSH|^~\\&|LAB", "MLLP start byte"),
-    ("\ufeffMSH|^~\\&|LAB", "byte order mark"),
+    ("\N{ZERO WIDTH NO-BREAK SPACE}MSH|^~\\&|LAB", "byte order mark"),
     ("FHS|^~\\&|LAB", "batch header FHS"),
     ("BHS|^~\\&|LAB", "batch header BHS"),
     ("PID|1||X", "starts with MSH"),
@@ -198,18 +198,18 @@ def test_the_furthest_and_the_odd_offsets_zones_do_keep_are_read(offset: str, mi
 
 
 @pytest.mark.parametrize("text, found", [
-    ("17.5", None), ("NONE SEEN & more", None), ("caf\u00e9", None), ("a\u200db", None),  # a zero-width joiner is part of some scripts' words
+    ("17.5", None), ("NONE SEEN & more", None), ("caf\u00e9", None), ("a\N{ZERO WIDTH JOINER}b", None),  # a zero-width joiner is part of some scripts' words
     ("17\x00.5", "\x00"), ("a\nb", "\n"), ("a\x1cb", "\x1c"), ("a\x7fb", "\x7f"), ("a\u0085b", "\u0085"), ("a\u009fb", "\u009f"),
-    ("a\u202eb", "\u202e"), ("a\u2066b", "\u2066"), ("a\u200fb", "\u200f"), ("a\u2028b", "\u2028"),
+    ("a\N{RIGHT-TO-LEFT OVERRIDE}b", "\N{RIGHT-TO-LEFT OVERRIDE}"), ("a\N{LEFT-TO-RIGHT ISOLATE}b", "\N{LEFT-TO-RIGHT ISOLATE}"), ("a\N{RIGHT-TO-LEFT MARK}b", "\N{RIGHT-TO-LEFT MARK}"), ("a\N{LINE SEPARATOR}b", "\N{LINE SEPARATOR}"),
 ])
 def test_the_first_control_or_text_reordering_character_of_a_text_is_found(text: str, found: str | None) -> None:
     assert unwanted_character(text) == found
 
 
 def test_a_control_character_is_written_as_the_hex_escape_of_its_bytes_and_read_back() -> None:
-    sent = DEFAULT_ENCODING.escape_text("A\x1cB\x00C\u202eD\x7fE\nF")
+    sent = DEFAULT_ENCODING.escape_text("A\x1cB\x00C\N{RIGHT-TO-LEFT OVERRIDE}D\x7fE\nF")
     assert sent == "A\\X1C\\B\\X00\\C\\XE280AE\\D\\X7F\\E\\.br\\F"
-    assert DEFAULT_ENCODING.unescape(sent) == "A\x1cB\x00C\u202eD\x7fE\nF"
+    assert DEFAULT_ENCODING.unescape(sent) == "A\x1cB\x00C\N{RIGHT-TO-LEFT OVERRIDE}D\x7fE\nF"
 
 
 def test_a_time_is_written_in_utc_to_the_second() -> None:

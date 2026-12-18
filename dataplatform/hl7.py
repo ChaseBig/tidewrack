@@ -53,12 +53,12 @@ FURTHEST_OFFSET = timedelta(hours=14)
 NULL = '""'
 MLLP_START = "\x0b"
 MLLP_END = "\x1c"
-BYTE_ORDER_MARK = "\ufeff"
+BYTE_ORDER_MARK = "\N{ZERO WIDTH NO-BREAK SPACE}"
 BATCH_HEADERS = ("FHS", "BHS")
 BATCH_TRAILERS = ("BTS", "FTS")
 # Characters that reorder or re-embed the text around them (the bidirectional marks, embeddings, overrides and isolates), and the
 # two separators Unicode gives a line and a paragraph. None is a control character by category, and none belongs in a value.
-REORDERING_AND_SEPARATING = frozenset("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u2028\u2029")
+REORDERING_AND_SEPARATING = frozenset("\N{ARABIC LETTER MARK}\N{LEFT-TO-RIGHT MARK}\N{RIGHT-TO-LEFT MARK}\N{LEFT-TO-RIGHT EMBEDDING}\N{RIGHT-TO-LEFT EMBEDDING}\N{POP DIRECTIONAL FORMATTING}\N{LEFT-TO-RIGHT OVERRIDE}\N{RIGHT-TO-LEFT OVERRIDE}\N{LEFT-TO-RIGHT ISOLATE}\N{RIGHT-TO-LEFT ISOLATE}\N{FIRST STRONG ISOLATE}\N{POP DIRECTIONAL ISOLATE}\N{LINE SEPARATOR}\N{PARAGRAPH SEPARATOR}")
 # Formatted-text commands, each with its optional count or indent. The first three begin a new line; the rest are marks.
 NEW_LINE_COMMAND = re.compile(r"\.(?:br|sp|ce)\s*[+-]?[0-9]*")
 MARK = re.compile(r"H|N|\.(?:in|ti|sk|fi|nf)\s*[+-]?[0-9]*")

@@ -168,7 +168,7 @@ def test_the_labs_identifiers_for_a_member_and_an_order() -> None:
 
 DELIMITERS = "|^~\\&#!@%$"
 # Any text a value may hold: no control character, and none of the marks, embeddings, overrides and isolates that reorder text.
-REORDERING = "\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\u2028\u2029"
+REORDERING = "\N{ARABIC LETTER MARK}\N{LEFT-TO-RIGHT MARK}\N{RIGHT-TO-LEFT MARK}\N{LEFT-TO-RIGHT EMBEDDING}\N{RIGHT-TO-LEFT EMBEDDING}\N{POP DIRECTIONAL FORMATTING}\N{LEFT-TO-RIGHT OVERRIDE}\N{RIGHT-TO-LEFT OVERRIDE}\N{LEFT-TO-RIGHT ISOLATE}\N{RIGHT-TO-LEFT ISOLATE}\N{FIRST STRONG ISOLATE}\N{POP DIRECTIONAL ISOLATE}\N{LINE SEPARATOR}\N{PARAGRAPH SEPARATOR}"
 WORDS = st.text(
     alphabet=st.characters(codec="utf-8", exclude_categories=["Cc"], exclude_characters=REORDERING) | st.sampled_from(DELIMITERS), min_size=1, max_size=30,
 ).filter(str.strip)

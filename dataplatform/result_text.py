@@ -25,8 +25,8 @@ CENSORED_TEXT = rf"{BOUND_REACHED_TEXT}?\s*{NUMBER_TEXT}(?: [A-Z]+)?"
 NUMBER_PATTERN = re.compile(NUMBER_TEXT)
 # The words a lab writes for "nothing was found", spelled as `_spelling_sql` spells them. Any two of them are one answer:
 # `NEGATIVE` against a range of `NOT DETECTED` is the answer the range expects, and the lab flags it in range. Written
-# here and not imported from oracles/results.py, so the pipeline and the answer key it is checked against do not share one
-# definition that a mistake would move both ways.
+# here and not imported from oracles/results.py, so the pipeline and the answer key it is checked against each keep their
+# own definition, and one mistake cannot move both.
 NOTHING_FOUND = ("ABSENT", "NEG", "NEGATIVE", "NONEDETECTED", "NONESEEN", "NONREACTIVE", "NOTDETECTED")
 
 

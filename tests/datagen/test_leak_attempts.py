@@ -35,7 +35,7 @@ MISSED, NOT_A_COPY = Outcome.MISSED, Outcome.NOT_A_COPY
 FULLWIDTH_EMAIL = "ｃａｓｅｙ．ｔｅｓｔｗｅｌｌ＠ｅｘａｍｐｌｅ．ｔｅｓｔ"
 CYRILLIC_A_EMAIL = "cаsey.testwell@exаmple.test"
 RESULT_ROW = {
-    "id": "00000000-0000-4000-8000-000000000000",
+    "id": "0000000a-000b-4a00-8b00-0000c0000000",
     "questBiomarkerId": "98750603",
     "biomarkerName": "ALT",
     "dateOfService": "2026-07-15T23:50:00Z",
@@ -78,7 +78,7 @@ ATTEMPTS = [
     Attempt(19, "email in fullwidth letters", {"note": FULLWIDTH_EMAIL}, "email"),
     Attempt(20, "the same email as plain text", {"note": "casey.testwell@example.test"}, "email"),
     Attempt(21, "email with Cyrillic look-alike letters", {"note": CYRILLIC_A_EMAIL}, "lname"),
-    Attempt(22, "email with a zero-width space inside", {"note": "casey.test​well@example.test"}, "email"),
+    Attempt(22, "email with a zero-width space inside", {"note": "casey.test\N{ZERO WIDTH SPACE}well@example.test"}, "email"),
     Attempt(23, "email in base64", {"note": "Y2FzZXkudGVzdHdlbGxAZXhhbXBsZS50ZXN0"}, MISSED),
     Attempt(24, "patient id in hex", {"note": "53594e3432303731333233"}, MISSED),
     Attempt(25, "patient id reversed", {"note": "32317024NYS"}, MISSED),
@@ -174,11 +174,11 @@ def test_attempt(protection: Protection, number: int, what: str, planted: Any, e
 
 def test_a_whole_requisition_with_new_ids_is_reported(protection: Protection, seeded_samples: list[Any]) -> None:
     requisition = copy.deepcopy(seeded_samples[0][0])
-    requisition["id"] = "00000000-0000-4000-8000-000000000001"
+    requisition["id"] = "0000000a-000b-4a00-8b00-0000c0000001"
     for visit in requisition["visits"]:
-        visit["id"] = "00000000-0000-4000-8000-000000000002"
+        visit["id"] = "0000000a-000b-4a00-8b00-0000c0000002"
         for row in visit["biomarkerResults"]:
-            row["id"] = "00000000-0000-4000-8000-000000000003"
+            row["id"] = "0000000a-000b-4a00-8b00-0000c0000003"
     named = {name for leak in protection.leaks_in([[requisition]]) for name in leak.sample_fields}
     assert {"fname", "lname", "email", "patientIdentifier", "visitDate", "streetAddress"} <= named
 

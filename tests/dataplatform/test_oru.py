@@ -402,7 +402,7 @@ def test_bytes_that_are_not_utf_8_are_rejected_naming_what_msh_18_declares() -> 
      "the message still has its MLLP start byte (0x0B); the transport strips the frame before the reader", None, ""),
     (message(MSH, PID, OBR, ALT) + b"\x1c\r",
      "the message still has its MLLP end bytes (0x1C 0x0D); the transport strips the frame before the reader", None, "SL0000000001-1"),
-    ("﻿".encode() + message(MSH, PID, OBR, ALT),
+    ("\N{ZERO WIDTH NO-BREAK SPACE}".encode() + message(MSH, PID, OBR, ALT),
      "the text starts with a byte order mark (U+FEFF); a message starts with MSH, and the sender or the transport removes the mark", None, ""),
     (message("FHS|^~\\&|SYNLAB", "BHS|^~\\&|SYNLAB", MSH, PID, OBR, ALT, "BTS|1", "FTS|1"),
      "the text starts with the batch header FHS; this is a batch file, and a message starts with MSH", None, ""),

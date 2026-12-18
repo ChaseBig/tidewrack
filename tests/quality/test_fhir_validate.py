@@ -72,7 +72,7 @@ def _bad_comparator(b: Bundle) -> None:
 
 
 def _unresolved(b: Bundle) -> None:
-    _first(b, "DiagnosticReport")["result"][0] = {"reference": "urn:uuid:00000000-0000-4000-8000-000000000000"}
+    _first(b, "DiagnosticReport")["result"][0] = {"reference": "urn:uuid:0000000a-000b-4a00-8b00-0000c0000000"}
 
 
 def _printed_unit_as_ucum(b: Bundle) -> None:
@@ -110,7 +110,7 @@ def _no_report_status(b: Bundle) -> None:
 
 
 def _full_url_of_another_id(b: Bundle) -> None:
-    b["entry"][0]["fullUrl"] = "urn:uuid:00000000-0000-4000-8000-000000000000"
+    b["entry"][0]["fullUrl"] = "urn:uuid:0000000a-000b-4a00-8b00-0000c0000000"
 
 
 def _undefined_extension(b: Bundle) -> None:
@@ -130,7 +130,7 @@ def _provenance_without_recorded(b: Bundle) -> None:
     `recorded`. Its other required elements, target and agent, are there and resolve."""
     [finished_url] = [e["fullUrl"] for e in b["entry"] if e["resource"] is _finished(b)]
     [lab_url] = [e["fullUrl"] for e in b["entry"] if e["resource"]["resourceType"] == "Organization"]
-    provenance_id = "00000000-0000-4000-8000-000000000001"
+    provenance_id = "0000000a-000b-4a00-8b00-0000c0000001"
     b["entry"].append({"fullUrl": f"urn:uuid:{provenance_id}", "resource": {
         "resourceType": "Provenance", "id": provenance_id, "target": [{"reference": finished_url}],
         "activity": {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-DataOperation", "code": "UPDATE", "display": "revise"}]},
@@ -150,7 +150,7 @@ def _preliminary_result_in_a_final_report(b: Bundle) -> None:
         (_unknown_status, '/status: "done" is not one of', 1),
         (_misspelt_element, "('valueQuantiy' was unexpected)", 1),
         (_bad_comparator, '/valueQuantity/comparator: "=<" is not one of', 1),
-        (_unresolved, "reference 'urn:uuid:00000000-0000-4000-8000-000000000000' resolves to no entry", 1),
+        (_unresolved, "reference 'urn:uuid:0000000a-000b-4a00-8b00-0000c0000000' resolves to no entry", 1),
         (_printed_unit_as_ucum, "UCUM code 'mIU/L' is not on ucum-codes.txt", 1),
         (_final_while_pending, "is final while 1 of its results are pending", 1),
         (_same_full_url, "bdl-7: 2 entries share the fullUrl", 1),
@@ -162,7 +162,7 @@ def _preliminary_result_in_a_final_report(b: Bundle) -> None:
         (_undefined_extension, "StructureDefinition/lab-text' has no definition in fhir_definitions", 1),
         (_extension_of_another_type, "needs a value of type string", 1),
         (_no_service_request_intent, "ServiceRequest.intent is required (min 1) and missing", 1),
-        (_provenance_without_recorded, "Provenance/00000000-0000-4000-8000-000000000001: Provenance.recorded is required (min 1) and missing", 1),
+        (_provenance_without_recorded, "Provenance/0000000a-000b-4a00-8b00-0000c0000001: Provenance.recorded is required (min 1) and missing", 1),
         (_preliminary_result_in_a_final_report, "is final while 2 of its results are pending", 1),
     ],
 )

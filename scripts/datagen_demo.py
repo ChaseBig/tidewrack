@@ -94,7 +94,7 @@ EXIT_RULE = "exit 1: a failed schema, contract or result check, a copy, an uncau
 SHOWN_CONTROL = 3
 # The longest line the demo prints by default, so a reader sees each without wrapping.
 LINE_LIMIT = 160
-FRESH_ID = "00000000-0000-4000-8000-000000000000"
+FRESH_ID = "0000000a-000b-4a00-8b00-0000c0000000"
 # A result value no seeded member has, for the row rule's fixture (row_rule_fault).
 FIXTURE_RESULT = "27.531"
 STATUS = "$[].status"

@@ -623,7 +623,7 @@ def test_a_result_whose_quest_id_is_not_its_first_lab_code_is_refused() -> None:
 def test_an_earlier_version_for_a_result_the_requisition_does_not_hold_is_refused() -> None:
     reference = lab_reference(golden.CATALOG_PAYLOAD, golden.DETAILS_PAYLOAD, {})
     with pytest.raises(ValueError, match="does not hold"):
-        export_requisition(golden.REQUISITION_PAYLOAD, reference, {"66666666-6666-4666-8666-000000000009": [golden.TSH_BEFORE]})
+        export_requisition(golden.REQUISITION_PAYLOAD, reference, {"6666666a-666b-4a66-8b66-0000c0000009": [golden.TSH_BEFORE]})
 
 
 def test_an_earlier_version_with_another_id_is_refused() -> None:
@@ -647,7 +647,7 @@ def test_a_lab_other_than_quest_is_refused() -> None:
 
 def test_a_quest_code_that_reaches_two_details_rows_is_refused() -> None:
     catalog_payload = [*golden.CATALOG_PAYLOAD, {"id": golden.TSH_ENTRY, "questBiomarkerCode": "90000001"}]
-    details = [*golden.DETAILS_PAYLOAD, {**golden.DETAILS_PAYLOAD[1], "id": "88888888-8888-4888-8888-000000000005", "biomarkerId": golden.TSH_ENTRY}]
+    details = [*golden.DETAILS_PAYLOAD, {**golden.DETAILS_PAYLOAD[1], "id": "8888888a-888b-4a88-8b88-0000c0000005", "biomarkerId": golden.TSH_ENTRY}]
     reference = lab_reference(catalog_payload, details, {})
     with pytest.raises(ValueError, match="reaches 2 details rows"):
         reference.row_for("90000001", "Male")

@@ -207,7 +207,7 @@ def _consumer(faults: frozenset[str]) -> tuple[Consumer, InMemoryStream]:
 
 def duplicate_event_notifies_once(faults: frozenset[str]) -> list[str]:
     consumer, stream = _consumer(faults)
-    first = event("study-a", 2, event_id="11111111-1111-4111-8111-111111111111")
+    first = event("study-a", 2, event_id="1111111a-111b-4a11-8b11-1111c1111111")
     stream.add(first)
     stream.add(first)  # the producer retried a publish
     stream.add(event("study-a", 2))  # same study version under a new event id

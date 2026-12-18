@@ -3,8 +3,8 @@
     python -m quality.fhir_validate               # every Bundle of the corpus; exit 1 on any problem
     python -m quality.fhir_validate --write DIR   # also write each Bundle to DIR, for `make fhir-validate-hl7`
 
-The schema is HL7's fhir.schema.json for R4 (4.0.1), vendored unchanged as quality/fhir_r4/fhir.schema.json.zip
-(sha256 in docs/fhir-export.md). It refuses an element R4 does not define, a value of the wrong type or pattern, a
+The schema is HL7's fhir.schema.json for R4 (4.0.1), vendored as quality/fhir_r4/fhir.schema.json.zip
+with its description texts removed and every rule kept. It refuses an element R4 does not define, a value of the wrong type or pattern, a
 code outside a required code list and a missing required complex element. It cannot require a primitive, since R4
 JSON may carry a primitive's extensions apart from its value (`status` and `_status`): an Observation with no status
 passes it. Nor does it hold FHIR's invariants or reference rules. So `bundle_problems` also checks what this export

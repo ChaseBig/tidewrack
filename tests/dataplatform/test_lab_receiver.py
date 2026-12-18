@@ -983,8 +983,8 @@ CHARACTERS: dict[str, tuple[str, str]] = {
     "a raw NUL": ("\x00", "U+0000"), "an escaped NUL": ("\\X00\\", "U+0000"), "the MLLP end byte, escaped": ("\\X1C\\", "U+001C"),
     "a bell": ("\x07", "U+0007"), "a line break": ("\\.br\\", "U+000A"), "an escaped carriage return": ("\\X0D\\", "U+000A"),
     "DEL": ("\x7f", "U+007F"), "the C1 next-line": ("\u0085", "U+0085"), "the last C1 control": ("\u009f", "U+009F"),
-    "a right-to-left override": ("\u202e", "U+202E"), "an escaped right-to-left override": ("\\XE280AE\\", "U+202E"),
-    "a right-to-left isolate": ("\u2067", "U+2067"),
+    "a right-to-left override": ("\N{RIGHT-TO-LEFT OVERRIDE}", "U+202E"), "an escaped right-to-left override": ("\\XE280AE\\", "U+202E"),
+    "a right-to-left isolate": ("\N{RIGHT-TO-LEFT ISOLATE}", "U+2067"),
 }
 
 
@@ -1018,7 +1018,7 @@ VALID = [
 TIME_FIELDS = [(0, 6), (4, 7), (4, 22), (6, 14)]  # MSH-7, OBR-7, OBR-22 and OBX-14 as (line, index after splitting on the field separator)
 PIECES = [
     "|", "^", "~", "\\", "&", "\\.br\\", "\\H\\", "\\N\\", "\\X0D\\", "\\F\\", "\\S\\", "\\E\\", "\\Zxx\\", "\\.sp\\", '""', "+", "-", ".", ":", "<", ">", "=",
-    "0", "1", "9", "\u0661", "\u00b2", "\x00", "\x0b", "\x1c", "\ufeff", " ", "F", "C", "P", "I", "X", "D", "T", "N", "H", "L", "A", "NM", "SN", "ST", "CWE", "FT",
+    "0", "1", "9", "\u0661", "\u00b2", "\x00", "\x0b", "\x1c", "\N{ZERO WIDTH NO-BREAK SPACE}", " ", "F", "C", "P", "I", "X", "D", "T", "N", "H", "L", "A", "NM", "SN", "ST", "CWE", "FT",
     "2.5.1", "2.3", "ORU", "R01", "ORU_R01", "UNICODE UTF-8", "8859/1", "req-1", "98750603", "member-1", "FH", "SYNLAB-A",
 ]
 HOSTILE = st.lists(st.sampled_from(PIECES), max_size=6).map("".join)

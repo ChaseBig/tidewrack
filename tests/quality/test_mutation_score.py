@@ -165,7 +165,7 @@ def test_this_repository_has_no_mutmut_config_and_one_line_left_out_of_mutation(
         ("X = 1  # pragma:no mutate (reason)", True),
         # Review 62: mutmut splits a file at "\n" only, so these are one line to it and it leaves them out.
         ("X = 1  # pragma:\x0cno mutate", True),
-        ("X = 1  # pragma:\u2028no mutate", True),
+        ("X = 1  # pragma:\N{LINE SEPARATOR}no mutate", True),
         ("X = 1  # pragma:\x1cno mutate", True),
         ("X = 1  # pragma:\x85no mutate", True),
         ("X = 1  # pragma: no cover", False),
