@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab results</title>
+<style>
+  :root { --ink: #1b1b1b; --muted: #555; --line: #d6d6d6; --bg: #fafafa; --above: #8a1c1c; --below: #1c4f8a; --ok: #1f6b35; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header, main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  header { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 1.4rem; margin: 0 auto 0 0; }
+  h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin-top: 16px; }
+  label { display: block; font-size: .85rem; color: var(--muted); }
+  select, input, button { font: inherit; padding: 6px 10px; }
+  button { cursor: pointer; border: 1px solid #333; background: #fff; border-radius: 6px; }
+  button[aria-pressed="true"] { background: #1b1b1b; color: #fff; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .flag-above { color: var(--above); font-weight: 600; }
+  .flag-below { color: var(--below); font-weight: 600; }
+  .flag-in_range, .flag-qualitative_match { color: var(--ok); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  .tile .value { font-size: 1.6rem; font-weight: 600; min-height: 2.4rem; }
+  .slots { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+  .muted { color: var(--muted); }
+  .table-wrap { overflow-x: auto; }
+  .error { color: var(--above); }
+  #booking-msg:focus { outline: 2px solid #1b1b1b; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lab results</h1>
+  <div>
+    <label for="member">Synthetic member</label>
+    <select id="member"></select>
+  </div>
+</header>
+<main>
+  <p class="muted">All data is synthetic. This page exists so the end-to-end suite has something to drive.</p>
+  <p id="page-msg" data-testid="page-msg" class="error" role="alert"></p>
+
+  <section aria-labelledby="plan-h" id="plan-section">
+    <h2 id="plan-h">Action plan</h2>
+    <p id="plan-status" data-testid="plan-status" role="status"></p>
+    <p id="plan-reason" data-testid="plan-reason" class="muted"></p>
+  </section>
+
+  <section aria-labelledby="wear-h" id="wear-section">
+    <h2 id="wear-h">Wearables</h2>
+    <p id="wear-msg" data-testid="wear-msg" class="muted" role="status" aria-live="polite"></p>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section aria-labelledby="results-h" id="results-section">
+    <h2 id="results-h">Results</h2>
+    <p id="results-msg" data-testid="results-msg" class="muted" role="status" aria-live="polite"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="results-h">
+    <table>
+      <thead><tr><th scope="col">Biomarker</th><th scope="col">Result</th><th scope="col">Reference</th><th scope="col">Status</th><th scope="col">Drawn</th><th scope="col">Lab's mark</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="book-h">
+    <h2 id="book-h">Book a lab visit</h2>
+    <div class="row">
+      <div><label for="lab">Lab</label><select id="lab"></select></div>
+      <div><label for="day">Date</label><input id="day" type="date"></div>
+      <button id="find" type="button">Find times</button>
+    </div>
+    <p id="slots-for" data-testid="slots-for" class="muted" role="status" aria-live="polite"></p>
+    <div class="slots" id="slots" role="group" aria-label="Open times"></div>
+    <button id="confirm" type="button" disabled>Confirm visit</button>
+    <p id="booking-msg" data-testid="booking-msg" role="status" aria-live="polite" tabindex="-1"></p>
+    <p id="booking-detail" data-testid="booking-detail" class="muted"></p>
+    <h3 id="visits-h">Your booked visits</h3>
+    <p id="visits-msg" data-testid="visits-msg" class="muted" role="status" aria-live="polite"></p>
+    <ul id="visits" data-testid="visits" aria-labelledby="visits-h"></ul>
+  </section>
+</main>
+<script>
+"use strict";
+const FLAG_TEXT = { above: "Above range", below: "Below range", in_range: "In range", qualitative_match: "Expected",
+  qualitative_mismatch: "Unexpected", no_range: "No range", indeterminate: "Can't tell from this result" };
+// Three sentences for a result the app makes no call on (flag "no_range" or "indeterminate") that
+// the lab itself called out of range. The flag stays as it is; the member is told what the lab
+// said. The row's unjudged_reason says which of the three is true for it.
+// "not_placed": a range is printed, and the app could not read the result or the range, or could
+// not place one against the other ("1,200", "TNP", "<5" against "4 - 6", a titer against numbers).
+const LAB_MARKED_TEXT = "The lab marked this result out of range. This page cannot confirm that from the range printed here.";
+// "no_range": the lab sent no range. The flag is "no_range", or "indeterminate" when the result
+// is a no-result code or text the app cannot read. The Reference cell says "None given", or shows
+// the lab's own text when that text only says there is no range ("Not Estab.", "N/A").
+const LAB_MARKED_NO_RANGE_TEXT = "The lab marked this result out of range. The lab gave no range to compare it with.";
+// "mark_conflict": the number was compared with the range and the lab's mark beside it points
+// another way ("5.4 H" against "4 - 6", "450 L" against "9 - 46"). The sentence says nothing about
+// what the range can confirm, because for "450 L" the range does show the number is outside it.
+const LAB_MARK_CONFLICT_TEXT = "The lab marked this result out of range. The mark beside the number does not match the range printed here, so this page makes no call of its own.";
+// The rule places the result inside its range, or calls it the expected result, and the lab
+// itself called it out of range. The flag is not changed. The member is told both.
+const LAB_MARKED_IN_RANGE_TEXT = "The lab marked this result out of range, although the number is inside the range printed here. Ask your clinician about it.";
+const LAB_MARKED_EXPECTED_TEXT = "The lab marked this result out of range, although it is the result the range printed here expects. Ask your clinician about it.";
+// A critical result a clinician has not released yet. The API sends no value for it, and the row
+// says why the value is missing instead of calling the result pending.
+const HELD_TEXT = "Being reviewed by a clinician";
+const HELD_STATUS = "A clinician is reviewing this result before it is shown here.";
+function flagText(r) {
+  if (r.held) return HELD_STATUS;
+  if (!r.flag) return "Pending";
+  if (r.unjudged_reason === "no_range" && r.lab_out_of_range === true) return LAB_MARKED_NO_RANGE_TEXT;
+  if (r.unjudged_reason === "mark_conflict" && r.lab_out_of_range === true) return LAB_MARK_CONFLICT_TEXT;
+  if (r.flag === "indeterminate" && r.lab_out_of_range === true) return LAB_MARKED_TEXT;
+  if (r.flag === "in_range" && r.lab_out_of_range === true) return LAB_MARKED_IN_RANGE_TEXT;
+  if (r.flag === "qualitative_match" && r.lab_out_of_range === true) return LAB_MARKED_EXPECTED_TEXT;
+  return FLAG_TEXT[r.flag];
+}
+// The class that colours the cell. A result the lab marked out of range does not get the
+// colour of a result in range.
+function flagClass(r) {
+  if (r.held || !r.flag) return "muted";
+  if ((r.flag === "in_range" || r.flag === "qualitative_match") && r.lab_out_of_range === true) return "flag-lab_marked";
+  return `flag-${r.flag}`;
+}
+const PLAN_TEXT = { ready: "Your plan is ready.", blocked: "Your plan is waiting on you.",
+  awaiting_results: "Waiting for results.", awaiting_clinician_review: "Waiting for clinician review.", no_tests: "No tests yet." };
+const METRIC_TEXT = { hrv_sdnn: "HRV", resting_hr: "Resting heart rate", steps: "Steps" };
+const LOADING = "Loading…";
+let member = null;
+let labs = [];
+// The slot list on screen, with the lab and date it was fetched for. A booking uses these,
+// never the controls, so a list fetched for one lab or date can never book another.
+let listed = null;
+let chosen = null;
+let slotRequest = 0;
+let booking = false;
+// One number per member load. Each loader drops its answer when a newer load has started, so
+// switching A, B, then back to A never shows both of A's answers.
+let loadGen = 0;
+// Why booking is off, when /labs failed or listed none. Shown again whenever the booking area resets.
+let labsNotice = "";
+
+function el(tag, text, attrs) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = text;
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  return node;
+}
+
+function byId(id) { return document.getElementById(id); }
+
+// A network error is status 0, so every caller handles it like any other failed answer.
+async function api(path, options, extraHeaders, who) {
+  const headers = { "X-Member-Id": who || member, "Content-Type": "application/json", ...(extraHeaders || {}) };
+  let resp;
+  try {
+    resp = await fetch(path, { ...(options || {}), headers });
+  } catch (e) {
+    return { status: 0, body: null };
+  }
+  let body = null;
+  if (resp.status !== 204) { try { body = await resp.json(); } catch (e) { body = null; } }
+  return { status: resp.status, body };
+}
+
+function busy(sectionId, on) {
+  const section = byId(sectionId);
+  if (on) section.setAttribute("aria-busy", "true"); else section.removeAttribute("aria-busy");
+}
+
+// Every loader clears its section before it asks, and drops its answer if the member changed
+// while it was in flight. Without the clear, a failed or slow request left the previous
+// member's results, plan or summary on screen under the new member's name.
+async function loadPlan(gen) {
+  const who = member;
+  const statusEl = byId("plan-status");
+  const reasonEl = byId("plan-reason");
+  statusEl.textContent = LOADING;
+  reasonEl.textContent = "";
+  busy("plan-section", true);
+  const { status, body } = await api(`/members/${who}/action-plan`, null, null, who);
+  if (gen !== loadGen) return;
+  busy("plan-section", false);
+  if (status !== 200 || !body || !PLAN_TEXT[body.status]) {
+    // No body (a 204, an error, a status this page does not know) means no plan to show.
+    // Guessing a state here would tell the member something nobody said.
+    statusEl.textContent = "Plan unavailable. Try again later.";
+    return;
+  }
+  statusEl.textContent = PLAN_TEXT[body.status];
+  reasonEl.textContent = body.reason || "";
+}
+
+async function loadWearables(gen) {
+  const who = member;
+  const tiles = byId("tiles");
+  const msg = byId("wear-msg");
+  tiles.replaceChildren();
+  msg.textContent = LOADING;
+  busy("wear-section", true);
+  const built = [];
+  let failed = 0;
+  for (const metric of Object.keys(METRIC_TEXT)) {
+    const { status, body } = await api(`/members/${who}/wearables/${metric}`, null, null, who);
+    if (gen !== loadGen) return;
+    if (status === 404) continue;  // no device data of this kind for this member
+    if (status !== 200 || !body) { failed += 1; continue; }
+    const tile = el("div", null, { class: "tile", "data-testid": `tile-${metric}` });
+    tile.append(el("div", METRIC_TEXT[metric]));
+    const value = el("div", body.display_value ? `${body.display_value} ${body.unit}` : "", { class: "value", "data-testid": `value-${metric}` });
+    tile.append(value);
+    const age = body.days_since_last_reading;
+    tile.append(el("div", age === null ? "No data" : age === 0 ? "Synced today" : `Last synced ${age} ${age === 1 ? "day" : "days"} ago`, { class: "muted", "data-testid": `age-${metric}` }));
+    built.push(tile);
+  }
+  busy("wear-section", false);
+  tiles.replaceChildren(...built);
+  msg.textContent = failed ? `Some device data could not load (${failed} of ${Object.keys(METRIC_TEXT).length}). Try again later.` : built.length ? "" : "No device data.";
+}
+
+// The lab's own call on the result (testResultOutOfRange), shown for every result, beside the page's own flag.
+function labMark(r) {
+  if (r.lab_out_of_range === null) return "Pending";
+  return r.lab_out_of_range ? "Out of range" : "Not out of range";
+}
+
+function drawnOn(text) {
+  const day = typeof text === "string" ? text.slice(0, 10) : "";
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : "Unknown";
+}
+
+async function loadResults(gen) {
+  const who = member;
+  const rows = byId("results");
+  const msg = byId("results-msg");
+  rows.replaceChildren();
+  msg.textContent = LOADING;
+  busy("results-section", true);
+  const { status, body } = await api(`/members/${who}/results`, null, null, who);
+  if (gen !== loadGen) return;
+  busy("results-section", false);
+  if (status !== 200 || !Array.isArray(body)) {
+    msg.textContent = "Results could not load. Try again later.";
+    return;
+  }
+  msg.textContent = body.length ? "" : "No results yet.";
+  for (const r of body) {
+    const tr = el("tr", null, { "data-testid": "result-row", "data-result": r.id });
+    tr.append(el("td", r.name));
+    tr.append(el("td", r.held ? HELD_TEXT : r.display === null ? "Pending" : `${r.display}${r.unit ? " " + r.unit : ""}`));
+    tr.append(el("td", r.held ? "" : r.reference_range || "None given"));
+    tr.append(el("td", flagText(r), { class: flagClass(r) }));
+    tr.append(el("td", drawnOn(r.date_of_service)));
+    tr.append(el("td", labMark(r)));
+    rows.append(tr);
+  }
+}
+
+async function loadVisits(gen) {
+  const who = member;
+  const list = byId("visits");
+  const msg = byId("visits-msg");
+  list.replaceChildren();
+  msg.textContent = LOADING;
+  const { status, body } = await api(`/members/${who}/appointments`, null, null, who);
+  if (gen !== undefined && gen !== loadGen) return;
+  if (who !== member) return;
+  if (status !== 200 || !Array.isArray(body)) { msg.textContent = "Booked visits could not load. Try again later."; return; }
+  msg.textContent = body.length ? "" : "No visits booked.";
+  for (const a of body) {
+    const info = labInfo(a.lab_id);
+    const day = typeof a.start === "string" ? a.start.slice(0, 10) : "";
+    const item = el("li", null, { "data-testid": "visit", "data-appointment": a.id });
+    const text = `${day} at ${a.label}, ${info.name}`;
+    item.append(el("span", `${text}${a.confirmation ? `, confirmation ${a.confirmation}` : ""}`));
+    const cancel = el("button", "Cancel", { type: "button", "aria-label": `Cancel visit on ${text}`, "data-testid": "cancel-visit" });
+    cancel.addEventListener("click", () => cancelVisit(who, a.id, text, cancel));
+    item.append(" ", cancel);
+    list.append(item);
+  }
+}
+
+// One click cancels one visit. The button is off while the request is out, so a double click
+// sends one request. The outcome stays in visits-msg after the list reloads. The last outcome is
+// cleared as the request starts: while it is out, "Cancelled ..." would describe an earlier visit.
+async function cancelVisit(who, id, text, button) {
+  button.disabled = true;
+  byId("visits-msg").textContent = "";
+  const { status, body } = await api(`/members/${who}/appointments/${encodeURIComponent(id)}`, { method: "DELETE" }, null, who);
+  if (who !== member) return;
+  let outcome;
+  if (status === 204) outcome = `Cancelled the visit on ${text}.`;
+  else if (status === 503) outcome = "The lab is not responding, so the visit is still booked. Try again in a moment.";
+  else if (status === 0) outcome = "Can't reach the server, so this visit may or may not be cancelled. Check the list before trying again.";
+  else outcome = body && typeof body.detail === "string" ? `Not cancelled: ${body.detail}.` : "Not cancelled.";
+  await loadVisits();
+  byId("visits-msg").textContent = outcome;
+}
+
+function labInfo(id) {
+  return labs.find((l) => l.id === id) || { id, name: id, timezone: "" };
+}
+
+// The date picker offers only the picked lab's booking window, in the lab's own calendar.
+// The server still checks the date, so a typed or linked date outside it gets the API's message.
+function applyWindow() {
+  const info = labs.find((l) => l.id === byId("lab").value);
+  const ok = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const input = byId("day");
+  if (info && ok(info.first_bookable) && ok(info.last_bookable)) {
+    input.min = info.first_bookable;
+    input.max = info.last_bookable;
+    // A date picked for another lab can fall outside this one's window; say so before Find.
+    if (input.value && (input.value < info.first_bookable || input.value > info.last_bookable)) {
+      byId("booking-msg").textContent = `${info.name} books ${info.first_bookable} to ${info.last_bookable}. Pick a date in that range.`;
+    }
+  } else {
+    input.removeAttribute("min");
+    input.removeAttribute("max");
+  }
+}
+
+function describe(lab, day) {
+  const info = labInfo(lab);
+  return `${day} at ${info.name}${info.timezone ? `, times in ${info.timezone}` : ""}`;
+}
+
+async function findTimes() {
+  clearBooking();
+  const request = slotRequest;
+  const who = member;
+  const lab = byId("lab").value;
+  const day = byId("day").value;
+  const msg = byId("booking-msg");
+  if (!lab) { msg.textContent = "No labs are available to book right now."; return; }
+  if (!day) { msg.textContent = "Pick a date first."; return; }
+  // The loading note goes beside the list, so booking-msg only ever carries an outcome.
+  byId("slots-for").textContent = "Finding open times…";
+  const { status, body } = await api(`/members/${who}/slots?lab_id=${encodeURIComponent(lab)}&date=${encodeURIComponent(day)}`, null, null, who);
+  // The lab, the date or the member changed while this was in flight: this list is for none of them.
+  if (request !== slotRequest || who !== member) return;
+  byId("slots-for").textContent = "";
+  if (status === 0) { msg.textContent = "Can't reach the server. Check your connection and try again."; return; }
+  if (status === 503) { msg.textContent = "The lab is not responding. Try again in a moment."; return; }
+  // A validation error's detail is a list of objects, not a sentence a member can read.
+  if (status !== 200 || !body || !Array.isArray(body.slots)) { msg.textContent = body && typeof body.detail === "string" ? `Can't show times: ${body.detail}.` : "Can't show times."; return; }
+  listed = { lab, day, who };
+  byId("slots-for").textContent = `Open times on ${describe(lab, day)}`;
+  msg.textContent = body.slots.length ? "" : "No open times that day.";
+  const box = byId("slots");
+  for (const slot of body.slots) {
+    const b = el("button", slot.label, { type: "button", "aria-pressed": "false", "data-start": slot.start, "data-testid": "slot" });
+    b.addEventListener("click", () => {
+      for (const other of box.querySelectorAll("button")) other.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-pressed", "true");
+      chosen = { start: slot.start, label: slot.label, ...listed };
+      byId("confirm").disabled = false;
+    });
+    box.append(b);
+  }
+}
+
+async function confirmVisit() {
+  const msg = byId("booking-msg");
+  if (!chosen || booking) return;
+  booking = true;
+  const confirm = byId("confirm");
+  confirm.disabled = true;
+  // The last outcome describes an earlier booking; while this one is out it would read as this one's.
+  msg.textContent = "";
+  byId("booking-detail").textContent = "";
+  const picked = chosen;
+  // One key per booking attempt. If the lab does not answer, the page retries once with the same
+  // key: when the lab booked the slot and only its answer was lost, the retry returns that booking.
+  const key = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`).replace(/[^A-Za-z0-9-]/g, "");
+  const request = { method: "POST", body: JSON.stringify({ lab_id: picked.lab, start: picked.start }) };
+  let { status, body } = await api(`/members/${picked.who}/appointments`, request, { "Idempotency-Key": key }, picked.who);
+  if (status === 503 || status === 0) {
+    await new Promise((done) => setTimeout(done, 500));
+    ({ status, body } = await api(`/members/${picked.who}/appointments`, request, { "Idempotency-Key": key }, picked.who));
+  }
+  booking = false;
+  // The member switched while this was in flight: their visit list shows it when they switch back.
+  if (picked.who !== member) return;
+  let detail = "";
+  if (status === 201) {
+    msg.textContent = `Booked for ${body.label}. Confirmation ${body.confirmation || "pending"}.`;
+    detail = `Visit on ${describe(body.lab_id, picked.day)}.`;
+  } else if (status === 409 && body && body.detail === "slot no longer available") {
+    msg.textContent = "That time was just taken. Pick another.";
+  } else if (status === 503) {
+    msg.textContent = "The lab is not responding. Try again in a moment.";
+  } else if (status === 0) {
+    msg.textContent = "Can't reach the server, so this visit may or may not be booked. Check Your booked visits below before trying again.";
+  } else {
+    msg.textContent = body && typeof body.detail === "string" ? `Not booked: ${body.detail}.` : "Not booked.";
+  }
+  // Refreshing the list clears the message, so keep the outcome and show it again.
+  // Without this a member whose time was just taken saw the list change and no reason.
+  const outcome = msg.textContent;
+  await Promise.all([findTimes(), loadVisits()]);
+  msg.textContent = outcome;
+  byId("booking-detail").textContent = detail;
+  // Focus the outcome, so keyboard and screen-reader users land on it instead of the page body.
+  msg.focus();
+}
+
+// A chosen slot belongs to one member, lab and date. Changing any of them drops it, and
+// cancels a slot request still in flight.
+function clearBooking() {
+  slotRequest += 1;
+  listed = null;
+  chosen = null;
+  byId("confirm").disabled = true;
+  byId("slots").replaceChildren();
+  byId("slots-for").textContent = "";
+  byId("booking-msg").textContent = labsNotice;
+  byId("booking-detail").textContent = "";
+}
+
+async function loadMember() {
+  const who = member;
+  const gen = ++loadGen;
+  clearBooking();
+  await Promise.all([loadPlan(gen), loadWearables(gen), loadResults(gen), loadVisits(gen)]);
+  if (gen === loadGen) document.body.setAttribute("data-loaded", who);
+}
+
+// A JSON list from a page-setup route, or null when it failed or answered something else.
+async function setupList(path) {
+  try {
+    const resp = await fetch(path);
+    if (!resp.ok) return null;
+    const body = await resp.json();
+    return Array.isArray(body) ? body : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function start() {
+  const pageMsg = byId("page-msg");
+  const [members, labList] = await Promise.all([setupList("/demo/members"), setupList("/labs")]);
+  if (!members || !members.length) {
+    pageMsg.textContent = "The page could not load. Reload to try again.";
+    return;
+  }
+  // Without labs the rest of the page still loads; only booking is off.
+  labs = labList || [];
+  if (!labs.length) {
+    byId("find").disabled = true;
+    labsNotice = labList ? "No labs are available to book right now." : "Labs could not load, so booking is off. Reload to try again.";
+  }
+  const pick = byId("member");
+  for (const m of members) pick.append(el("option", m.label, { value: m.id }));
+  const labPick = byId("lab");
+  for (const l of labs) labPick.append(el("option", l.name, { value: l.id }));
+  const params = new URLSearchParams(location.search);
+  const asked = params.get("member");
+  if (asked && members.some((m) => m.id === asked)) pick.value = asked;
+  else if (asked) pageMsg.textContent = "That member link is not valid, so the first member is shown.";
+  const day = params.get("date") || "";
+  byId("day").value = /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : "";
+  member = pick.value;
+  pick.addEventListener("change", () => {
+    member = pick.value;
+    pageMsg.textContent = "";
+    // Keep the link in step, so a reload shows the member on screen.
+    const url = new URL(location.href);
+    url.searchParams.set("member", member);
+    history.replaceState(null, "", url);
+    loadMember();
+  });
+  applyWindow();
+  byId("lab").addEventListener("change", () => { clearBooking(); applyWindow(); });
+  byId("day").addEventListener("change", clearBooking);
+  byId("day").addEventListener("input", clearBooking);
+  byId("find").addEventListener("click", findTimes);
+  byId("confirm").addEventListener("click", confirmVisit);
+  await loadMember();
+}
+start();
+</script>
+</body>
+</html>

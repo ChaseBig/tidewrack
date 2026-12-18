@@ -1,0 +1,81 @@
+# Contract for silver_results_history. dataplatform/contract_checks.py turns it into checks and monitors.
+table: silver_results_history
+layer: silver
+tier: internal
+owner: data-platform
+description: Every delivered version of a result that a higher version replaced, as the lab sent it.
+key:
+- result_id
+- message_id
+# A kept version is restated when its result gets a newer current version.
+revision:
+- current_version
+rules:
+  # A history row newer than the result's current version means silver chose the wrong winner.
+  older_than_current: result_version < current_version
+  # A partial numbered above the final it precedes fails here.
+  version_agrees_with_the_integration: result_version = integration_version
+columns:
+  result_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    references: silver_results.result_id
+  message_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  result_version:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+    description: Derived from the status and the report time, as in silver_results.
+  integration_version:
+    type: INTEGER
+    nullable: true
+    phi: none
+    description: The number the integration gave this message.
+  result_status:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - partial
+    - final
+    - corrected
+  current_version:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 1
+    description: The version silver_results holds for this result.
+  result_text:
+    type: VARCHAR
+    nullable: true
+    phi: none
+  unit:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    description: As the lab sent it; not converted.
+  out_of_range:
+    type: BOOLEAN
+    nullable: true
+    phi: none
+  lab_reported_at:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+  ingested_at:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+  superseded_by:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    description: The message that stands for the next version this result has, so a replaced value can be followed to the value that replaced it.
+volume:
+  min_rows: 1
+  max_rows: 100000

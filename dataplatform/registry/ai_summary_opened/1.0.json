@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ai_summary_opened 1.0",
+  "description": "A member opened the AI summary of their results.",
+  "type": "object",
+  "properties": {
+    "summary_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "surface": {
+      "type": "string",
+      "enum": [
+        "web",
+        "ios",
+        "android"
+      ]
+    }
+  },
+  "required": [
+    "summary_version",
+    "surface"
+  ],
+  "additionalProperties": false
+}

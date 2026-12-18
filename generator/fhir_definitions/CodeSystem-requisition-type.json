@@ -1,0 +1,30 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "requisition-type",
+  "url": "https://fhir.tidewrack.example/CodeSystem/requisition-type",
+  "version": "1.0.0",
+  "name": "RequisitionType",
+  "title": "Requisition type",
+  "status": "active",
+  "description": "The member app's requisition type, sent as ServiceRequest.category.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 3,
+  "concept": [
+    {
+      "code": "ANNUAL",
+      "display": "ANNUAL",
+      "definition": "A member's yearly requisition."
+    },
+    {
+      "code": "FOLLOW_UP",
+      "display": "FOLLOW_UP",
+      "definition": "A requisition that retests after an earlier one."
+    },
+    {
+      "code": "ADDONS_REQUISITION",
+      "display": "ADDONS_REQUISITION",
+      "definition": "A requisition for add-on tests ordered beside a main one."
+    }
+  ]
+}

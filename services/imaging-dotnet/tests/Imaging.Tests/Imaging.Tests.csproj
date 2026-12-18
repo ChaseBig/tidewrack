@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Run on a newer .NET when 10 is not the one installed, so a machine with only a later SDK can build and test. -->
+    <RollForward>Major</RollForward>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="JsonSchema.Net" Version="9.7.0" />
+    <PackageReference Include="JunitXml.TestLogger" Version="8.1.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="PactNet" Version="5.0.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- TestHost starts the service in process. SDK 11 does not pass ASP.NET Core on from the referenced web project, so the build needs it named here. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/Imaging.Api/Imaging.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The answer key, the event schema and the consumer contract, copied next to the test assembly. -->
+    <None Include="../../data/answer-key.json" Link="fixtures/answer-key.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../contracts/member-gateway-imaging-service.json" Link="fixtures/member-gateway-imaging-service.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../events/imaging.study.finalized.v1.schema.json" Link="fixtures/imaging.study.finalized.v1.schema.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

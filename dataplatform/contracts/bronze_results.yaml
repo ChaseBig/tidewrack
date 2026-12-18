@@ -1,0 +1,183 @@
+# Contract for bronze_results. dataplatform/contract_checks.py turns it into checks and monitors.
+#
+# One row per result per delivered message. The lab sends HL7 v2.5.1 ORU^R01 messages, and the lab
+# integration (dataplatform/lab_receiver.py) files each OBX as one record; `raw` keeps that record as
+# filed. Each column below names the HL7 v2 field it is filed from. The messages themselves are in
+# `lab_messages`, the integration's landing table (dataplatform/lab_memory.py): one row per delivery
+# with its bytes, its acknowledgement and the records it gave, which are the rows loaded here.
+table: bronze_results
+layer: bronze
+tier: internal
+owner: lab-integrations
+description: Every delivered version of every result from both labs, resends included.
+key: []
+row_label:
+- message_id
+- result_id
+raw_record: raw
+rules:
+  # Only a result the lab added carries the wire's name beside the catalog's.
+  name_as_sent_is_kept_for_an_added_result_alone: (biomarker_name_as_sent IS NOT NULL) = added_by_lab
+  # The integration holds an added result for a person when the lab's name for its code is not the catalog's, letter case aside
+  # (dataplatform/lab_receiver.py), since the code may be a mistyped one that is some other test's. None of those is filed.
+  an_added_result_is_named_as_the_catalog_names_its_code: biomarker_name_as_sent IS NULL OR lower(biomarker_name_as_sent) = lower(biomarker_name)
+consistent_with:
+  # A result filed under a member other than the one its requisition belongs to is one member's result shown to another.
+  requisition_member:
+    table: bronze_requisitions
+    join:
+    - requisition_id
+    expect: this.member_id = other.member_id
+  # OBX-3 carries the code and the name. A name that is not the catalog's for that code is a mapping the integration got wrong.
+  name_is_the_catalogs_for_its_code:
+    table: bronze_biomarkers
+    join:
+    - biomarker_code
+    expect: this.biomarker_name = other.name
+columns:
+  message_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    description: The message that carried this result. Filed from MSH-10, the message control id. A resend repeats it with the same body; the same id with another body is set aside.
+  result_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    description: The member app's id for the result.
+  requisition_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    references: bronze_requisitions.requisition_id
+    description: The order. Filed from ORC-2 and OBR-2, the placer order number.
+  member_id:
+    type: VARCHAR
+    nullable: false
+    phi: identifier
+    references: bronze_members.member_id
+  biomarker_code:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^9[0-9]{7}$
+    references: bronze_biomarkers.biomarker_code
+    description: The lab's code for the test. Filed from OBX-3, the observation identifier.
+  biomarker_name:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    description: Filed from OBX-3.2, the observation text. For a result the lab added, whose code the order does not list, it is the integration's own catalog's name for the code.
+  biomarker_name_as_sent:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    description: OBX-3.2 of a result the lab added, kept beside the catalog's name it is filed under. Null for an ordered result, whose biomarker_name is the wire's.
+  observation_sub_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    description: Tells apart two results for one code in one order. Filed from OBX-4, the observation sub-id; when the lab sends none, it is the sub-id the order has for the code's only result.
+  result_version:
+    type: INTEGER
+    nullable: false
+    phi: none
+    min: 0
+    description: The number the integration that receives the ORU messages gives each version from the result's state, which it keeps; 0 is a partial with no value yet, 1 the final, and the corrections 2 and on by lab_reported_at, whatever order they arrived in; two corrections with one report time are one version. A correction that arrives after a later-reported one takes its place, and each correction it moves up is filed again as a new row with the same message_id and reading, its new number, and the ingested_at of the delivery that moved it. No row already filed is updated, so of the rows one message gave for one result the highest number is the integration's last word. HL7 v2 has no such field, so silver orders nothing by it. Silver derives the version from result_status, lab_reported_at and message_id, and a rule on silver_results and on silver_results_history fails when this number differs from the derived one.
+  result_status:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - partial
+    - final
+    - corrected
+    description: Filed from OBX-11, the observation result status. F is final and C corrected; P, a preliminary whose value is withheld, and I, a result still in the lab, are partial. OBR-25 carries the order's status as a whole.
+  result_text:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    description: The value as the lab wrote it, filed from OBX-5. Null in a partial, a preliminary's value included.
+    distribution:
+      as: lab_text
+      by: biomarker_code
+      max_null_share_delta: 0.05
+      max_censored_share_delta: 0.02
+      max_non_numeric_share_delta: 0.02
+      max_psi: 0.1
+  unit:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    description: Filed from OBX-6, a coded element (identifier, text, coding system). It is the identifier, whether or not the lab names a coding system, and the text when the lab sends no identifier; the text beside an identifier is read and not filed. One shape is read otherwise, a power of ten with its caret sent unescaped, where component 1 is 10 and component 2 its exponent and the rest; the two are the unit, since cut as a coded element it would be filed as 10.
+    distribution:
+      as: category
+      by: biomarker_code
+      max_null_share_delta: 0.05
+      max_psi: 0.1
+  lab_out_of_range:
+    type: BOOLEAN
+    nullable: true
+    phi: none
+    description: The lab's own call, filed from OBX-8, the abnormal flags of HL7 table 0078. True when any flag is H, L, HH, LL, >, <, A or AA. Failing that, false when one is N. Null for a susceptibility (S, R, I, MS, VS) or a trend (U, D, B, W) alone, and when empty.
+    distribution:
+      as: category
+      by: biomarker_code
+      max_null_share_delta: 0.05
+      max_psi: 0.1
+  reference_range:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    description: Filed from OBX-7 whole, as the lab wrote it. It is string data, so a caret, an ampersand or a tilde in it is text.
+  drawn_at:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*Z$
+    description: The moment the blood was drawn, in UTC. Filed from OBX-14 when the observation carries its own time, else from OBR-7. A time the lab sends with no UTC offset is read with the offset MSH-7 carries, and when MSH-7 carries none, in the sending facility's zone.
+  drawn_utc_offset_minutes:
+    type: INTEGER
+    nullable: false
+    phi: none
+    min: -720
+    max: 840
+    description: How far the clock where the blood was drawn stood from UTC, in minutes; -360 is six hours behind. It is the offset the lab wrote on the draw time; when it wrote none there, the offset of MSH-7, the message's own; and when MSH-7 has none either, the sending facility's zone at that moment. drawn_at plus this many minutes is the local time of the draw, and its date is the calendar day the member was in the chair.
+  lab_reported_at:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*Z$
+    description: When the lab issued this version. Filed from OBR-22, the results report or status change time, which is the order's and not one observation's. One correction differs from the next by this time. When the lab corrects one result, the order it sends again carries a new OBR-22 on every OBX; a result it did not change comes back as a final with the same reading, and silver keeps it as a resend of the final it holds.
+  ingested_at:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*Z$
+    description: When the record arrived. Stamped on landing, so it never decides which message stands in silver.
+  source:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - lab_a
+    - lab_b
+  raw:
+    type: VARCHAR
+    nullable: false
+    phi: identifier
+    description: The record as the integration filed it, every field included.
+  added_by_lab:
+    type: BOOLEAN
+    nullable: false
+    phi: none
+    description: True for a result the order did not list, which the lab added to it, as a reflex test is. The integration files it under the requisition the OBR names, with an id derived from the requisition, the lab's code and the sub-id, since the app that placed the order has no id for it. False for every result the partner ordered.
+volume:
+  min_rows: 500
+  max_rows: 100000
+  max_change: 0.2
+freshness:
+  column: ingested_at
+  max_age_hours: 24
+  min_fresh_rows: 150
+  max_future_skew_minutes: 5

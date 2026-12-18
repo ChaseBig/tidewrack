@@ -1,0 +1,12 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "package",
+  "url": "https://fhir.tidewrack.example/CodeSystem/package",
+  "version": "1.0.0",
+  "name": "Package",
+  "title": "Package",
+  "status": "active",
+  "description": "The packages a visit orders, by the member app's package id, with the package name as display. The codes are the member app's and are not listed here.",
+  "caseSensitive": true,
+  "content": "not-present"
+}

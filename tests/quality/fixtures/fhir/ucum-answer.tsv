@@ -1,0 +1,46 @@
+UCUM essence version 2.2
+valid	%
+valid	/[HPF]
+valid	/[LPF]
+valid	10*3/uL
+valid	10*6/uL
+valid	Ao
+valid	U/L
+valid	[IU]/mL
+valid	fL
+valid	g/dL
+valid	m[IU]/L
+valid	m[IU]/mL
+valid	mL/min/{1.73_m2}
+valid	mg/L
+valid	mg/dL
+valid	mm/h
+valid	mmol/L
+valid	ng/dL
+valid	ng/mL
+valid	nmol/L
+valid	pg
+valid	pg/mL
+valid	u[IU]/mL
+valid	ug/L
+valid	ug/dL
+valid	ug/mL
+valid	umol/L
+valid	{cells}/uL
+invalid	mIU/L	Error processing unit 'mIU/L': The unit 'mIU' is unknown' at position 0
+invalid	mIU/mL	Error processing unit 'mIU/mL': The unit 'mIU' is unknown' at position 0
+invalid	uIU/mL	Error processing unit 'uIU/mL': The unit 'uIU' is unknown' at position 0
+invalid	IU/mL	Error processing unit 'IU/mL': The unit 'IU' is unknown' at position 0
+invalid	mcg/dL	Error processing unit 'mcg/dL': The unit 'mcg' is unknown' at position 0
+invalid	mcg/L	Error processing unit 'mcg/L': The unit 'mcg' is unknown' at position 0
+invalid	Thousand/uL	Error processing unit 'Thousand/uL': The unit 'Thousand' is unknown' at position 0
+invalid	Million/uL	Error processing unit 'Million/uL': The unit 'Million' is unknown' at position 0
+invalid	cells/uL	Error processing unit 'cells/uL': The unit 'cells' is unknown' at position 0
+invalid	Angstrom	Error processing unit 'Angstrom': The unit 'Angstrom' is unknown' at position 0
+invalid	mL/min/1.73m2	Error processing unit 'mL/min/1.73m2': The unit '73m' is unknown' at position 9
+invalid	/HPF	Error processing unit '/HPF': The unit 'HPF' is unknown' at position 1
+invalid	/LPF	Error processing unit '/LPF': The unit 'LPF' is unknown' at position 1
+invalid	mg/dL (calc)	Error processing unit 'mg/dL (calc)': unexpected character ' ' at position 5
+invalid	% by wt	Error processing unit '% by wt': unexpected character ' ' at position 1
+invalid	Pattern	Error processing unit 'Pattern': The unit 'Pattern' is unknown' at position 0
+invalid	SD	Error processing unit 'SD': The unit 'SD' is unknown' at position 0

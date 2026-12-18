@@ -1,0 +1,272 @@
+{
+  "consumer": {
+    "name": "member-gateway"
+  },
+  "interactions": [
+    {
+      "description": "a request for the studies of a member whose studies are not final",
+      "pending": false,
+      "request": {
+        "headers": {
+          "X-Member-Id": [
+            "598b88db-aa99-4079-8775-1d4ca8501e2c"
+          ]
+        },
+        "method": "GET",
+        "path": "/members/598b88db-aa99-4079-8775-1d4ca8501e2c/studies"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "bodyRegion": "Brain",
+              "findingsSummary": null,
+              "id": "00000000-0000-5000-8000-000000000001",
+              "memberId": "598b88db-aa99-4079-8775-1d4ca8501e2c",
+              "modality": "MR",
+              "modalityDisplay": "MRI",
+              "performedAt": "2026-09-02T14:30:00Z",
+              "status": "registered",
+              "version": 1
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].bodyRegion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].modality": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^(MR|CT|US|DX)$"
+                }
+              ]
+            },
+            "$[*].modalityDisplay": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].performedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+                }
+              ]
+            },
+            "$[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^(registered|preliminary|final)$"
+                }
+              ]
+            },
+            "$[*].version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for the studies of a member with final studies",
+      "pending": false,
+      "request": {
+        "headers": {
+          "X-Member-Id": [
+            "7734d7c1-c7fd-4805-ac99-108ddb5b5fab"
+          ]
+        },
+        "method": "GET",
+        "path": "/members/7734d7c1-c7fd-4805-ac99-108ddb5b5fab/studies"
+      },
+      "response": {
+        "body": {
+          "content": [
+            {
+              "bodyRegion": "Brain",
+              "findingsSummary": "Synthetic report text.",
+              "id": "00000000-0000-5000-8000-000000000001",
+              "memberId": "7734d7c1-c7fd-4805-ac99-108ddb5b5fab",
+              "modality": "MR",
+              "modalityDisplay": "MRI",
+              "performedAt": "2026-09-02T14:30:00Z",
+              "status": "final",
+              "version": 1
+            }
+          ],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$[*].bodyRegion": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].findingsSummary": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].modality": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^(MR|CT|US|DX)$"
+                }
+              ]
+            },
+            "$[*].modalityDisplay": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$[*].performedAt": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+                }
+              ]
+            },
+            "$[*].status": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^(registered|preliminary|final)$"
+                }
+              ]
+            },
+            "$[*].version": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for the studies of a member with no imaging",
+      "pending": false,
+      "request": {
+        "headers": {
+          "X-Member-Id": [
+            "cd502d42-af1f-4e0d-a8d7-9f49af6d114c"
+          ]
+        },
+        "method": "GET",
+        "path": "/members/cd502d42-af1f-4e0d-a8d7-9f49af6d114c/studies"
+      },
+      "response": {
+        "body": {
+          "content": [],
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "imaging-service"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "reference-range-type",
+  "url": "https://fhir.tidewrack.example/CodeSystem/reference-range-type",
+  "version": "1.0.0",
+  "name": "ReferenceRangeType",
+  "title": "Reference range type",
+  "status": "active",
+  "description": "Reference range types the HL7 referencerange-meaning codes do not name.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 1,
+  "concept": [
+    {
+      "code": "optimal",
+      "display": "Provider optimal range",
+      "definition": "The optimal range Provider states beside the lab's reference range, from the biomarker details' optimalRangeLow and optimalRangeHigh."
+    }
+  ]
+}

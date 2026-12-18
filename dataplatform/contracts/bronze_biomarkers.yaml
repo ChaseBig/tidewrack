@@ -1,0 +1,79 @@
+# Contract for bronze_biomarkers. dataplatform/contract_checks.py turns it into checks and monitors.
+table: bronze_biomarkers
+layer: bronze
+tier: internal
+owner: clinical-content
+description: The biomarker catalog. For each assay, its lab code and unit, the SI conversion silver applies, the words and censored values the lab reports for it, and the span a plain number can lie in.
+key:
+- biomarker
+raw_record: raw
+unique:
+  # Results reach the catalog through the lab code alone, so two entries with one code would put a result in silver twice.
+  lab_code:
+  - biomarker_code
+columns:
+  biomarker:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  biomarker_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    description: The catalog's own id for the entry. bronze_biomarker_details links to it.
+  biomarker_code:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^9[0-9]{7}$
+  name:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  unit:
+    type: VARCHAR
+    nullable: true
+    phi: none
+  si_unit:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    allowed:
+    - mmol/L
+  si_factor:
+    type: DOUBLE
+    nullable: true
+    phi: none
+    min: 1
+  qualitative_values:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^\[.*\]$
+    description: A JSON array of every text the lab reports for this assay that is not a number. Empty for an assay that reports numbers only.
+  censored_values:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^\[.*\]$
+    description: A JSON array of the values the assay reports at the ends of its measuring range, as the lab writes them, such as <0.2 or >300.
+  measuring_low:
+    type: DOUBLE
+    nullable: true
+    phi: none
+    min: 0
+    description: The lowest plain number the assay reports, in the catalog unit. Null for an assay that reports words only.
+  measuring_high:
+    type: DOUBLE
+    nullable: true
+    phi: none
+    min: 0
+    description: The highest plain number the assay reports, in the catalog unit.
+  raw:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    description: The catalog entry record as received, every field included.
+volume:
+  min_rows: 10
+  max_rows: 500

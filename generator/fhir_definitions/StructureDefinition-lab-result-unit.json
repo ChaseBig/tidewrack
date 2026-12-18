@@ -1,0 +1,53 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "lab-result-unit",
+  "url": "https://fhir.tidewrack.example/StructureDefinition/lab-result-unit",
+  "version": "1.0.0",
+  "name": "LabResultUnit",
+  "title": "Lab result unit",
+  "status": "active",
+  "description": "The unit the member app serves in measurementUnits for a result that is not a Quantity (\"NONE SEEN\" counted per \"/HPF\", the LDL pattern \"A\" with the unit \"Pattern\"). Neither a CodeableConcept nor a string has a unit element.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "Observation.value[x]"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "The lab's unit for a result that is not a number, verbatim",
+        "definition": "The unit the member app serves in measurementUnits for a result that is not a Quantity (\"NONE SEEN\" counted per \"/HPF\", the LDL pattern \"A\" with the unit \"Pattern\"). Neither a CodeableConcept nor a string has a unit element.",
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://fhir.tidewrack.example/StructureDefinition/lab-result-unit"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      }
+    ]
+  }
+}

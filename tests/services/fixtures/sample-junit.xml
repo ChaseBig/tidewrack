@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The shape jest-junit and Playwright write: nested suites, failure text in the body. -->
+<testsuites name="jest tests" tests="4" failures="1" errors="1">
+  <testsuite name="StudyList.spec.ts" tests="4">
+    <testcase classname="StudyList" name="shows findings for final studies" time="0.12" />
+    <testcase classname="StudyList" name="hides cancelled studies" time="abc">
+      <failure>expected 2 rows, saw 3
+    at StudyList.spec.ts:14</failure>
+    </testcase>
+    <testcase classname="StudyList" name="renders when imaging is down" time="0.05">
+      <error message="TypeError: cannot read findingsSummary" />
+    </testcase>
+    <testcase classname="StudyList" name="shows a spinner" time="0">
+      <skipped />
+    </testcase>
+  </testsuite>
+</testsuites>

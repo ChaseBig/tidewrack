@@ -1,0 +1,16 @@
+# Coverage for the e2e job (ci.yml). agents/harness.py and agents/baselines.py need a
+# browser, so they are measured here. The model-driven modules and the CLI run in the
+# unit suite (fake model, no browser) and are measured there (pyproject.toml).
+[run]
+source = agents
+branch = true
+omit =
+    agents/__main__.py
+    agents/llm.py
+    agents/triage.py
+    agents/healer.py
+    agents/explore.py
+
+[report]
+fail_under = 85
+show_missing = true

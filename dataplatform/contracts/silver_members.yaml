@@ -1,0 +1,24 @@
+# Contract for silver_members. dataplatform/contract_checks.py turns it into checks and monitors.
+table: silver_members
+layer: silver
+tier: internal
+owner: data-platform
+description: One row per member, keyed by the hashed member id. Holds no identifier; those are in vault_member_identity.
+key:
+- member_key
+columns:
+  member_key:
+    type: VARCHAR
+    nullable: false
+    phi: hashed
+    pattern: ^[0-9a-f]{64}$
+  sex:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - male
+    - female
+volume:
+  min_rows: 5
+  max_rows: 1000

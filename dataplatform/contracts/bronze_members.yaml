@@ -1,0 +1,49 @@
+# Contract for bronze_members. dataplatform/contract_checks.py turns it into checks and monitors.
+table: bronze_members
+layer: bronze
+tier: internal
+owner: lab-integrations
+description: Member identity as the lab feed sends it.
+key:
+- member_id
+raw_record: raw
+columns:
+  member_id:
+    type: VARCHAR
+    nullable: false
+    phi: identifier
+  patient_identifier:
+    type: VARCHAR
+    nullable: false
+    phi: direct
+  first_name:
+    type: VARCHAR
+    nullable: false
+    phi: direct
+  last_name:
+    type: VARCHAR
+    nullable: false
+    phi: direct
+  email:
+    type: VARCHAR
+    nullable: false
+    phi: direct
+  phone:
+    type: VARCHAR
+    nullable: false
+    phi: direct
+  sex:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - male
+    - female
+  raw:
+    type: VARCHAR
+    nullable: false
+    phi: direct
+    description: The member record as received, every field included.
+volume:
+  min_rows: 5
+  max_rows: 1000

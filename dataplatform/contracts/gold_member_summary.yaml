@@ -1,0 +1,64 @@
+# Contract for gold_member_summary. dataplatform/contract_checks.py turns it into checks and monitors.
+table: gold_member_summary
+layer: gold
+tier: member-facing
+owner: member-insights
+description: 'Per member: draws, results, out-of-range and pending counts. Feeds what a member sees.'
+key:
+- member_key
+reconciles_with:
+  # The counts are the member's rows in silver_results. A join that fans out counts some of them more than once.
+  counts_are_the_members_results:
+    table: silver_results
+    join:
+    - member_key
+    expect: this.results = count(other.result_id) AND this.out_of_range = count(*) FILTER (WHERE other.out_of_range) AND this.pending = count(*) FILTER (WHERE other.pending)
+# An aggregate is restated when a newer record reaches it.
+revision:
+- data_through
+columns:
+  member_key:
+    type: VARCHAR
+    nullable: false
+    phi: hashed
+    pattern: ^[0-9a-f]{64}$
+    references: silver_members.member_key
+  sex:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - male
+    - female
+  requisitions:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 1
+  results:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 1
+  out_of_range:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+  pending:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+  last_drawn_at:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+  data_through:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+    description: The newest arrival among the results this row counts.
+volume:
+  min_rows: 5
+  max_rows: 1000

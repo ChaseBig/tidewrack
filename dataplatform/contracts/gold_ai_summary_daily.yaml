@@ -1,0 +1,21 @@
+# Contract for gold_ai_summary_daily. dataplatform/contract_checks.py turns it into checks and monitors.
+table: gold_ai_summary_daily
+layer: gold
+tier: exploratory
+owner: ai-experience
+description: 'AI summary opens per day. Exploratory: an analyst''s working table.'
+key:
+- day
+columns:
+  day:
+    type: DATE
+    nullable: false
+    phi: none
+  opens:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 1
+volume:
+  min_rows: 1
+  max_rows: 1000

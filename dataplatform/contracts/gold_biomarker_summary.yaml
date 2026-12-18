@@ -1,0 +1,90 @@
+# Contract for gold_biomarker_summary. dataplatform/contract_checks.py turns it into checks and monitors.
+table: gold_biomarker_summary
+layer: gold
+tier: internal
+owner: clinical-analytics
+description: 'Per biomarker: how many results of each kind, how many out of range, and the mean and median of the numeric ones in the catalog unit.'
+key:
+- biomarker
+reconciles_with:
+  counts_are_the_biomarkers_results:
+    table: silver_results
+    join:
+    - biomarker
+    expect: this.results = count(other.result_id) AND this.members = count(DISTINCT other.member_key)
+# An aggregate is restated when a newer record reaches it.
+revision:
+- data_through
+rules:
+  # Every result is exactly one kind, so the kinds add up to the total and a reader can see what the mean leaves out.
+  kinds_add_up_to_results: results = numeric_results + censored_low + censored_high + qualitative + pending
+  statistics_exactly_when_numeric: (numeric_results > 0) = (mean_of_numeric IS NOT NULL) AND (numeric_results > 0) = (median_of_numeric IS NOT NULL)
+columns:
+  biomarker:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  results:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 1
+  members:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 1
+  out_of_range:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+  pending:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+  numeric_results:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+    description: Results whose text is a plain number. The mean and median cover these and no others.
+  censored_low:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+    description: Results below what the lab reports, such as <5. Left out of the mean and median.
+  censored_high:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+    description: Results above what the lab reports, such as >200. Left out of the mean and median.
+  qualitative:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+    description: Results reported in words, such as NEGATIVE.
+  mean_of_numeric:
+    type: DOUBLE
+    nullable: true
+    phi: none
+    min: 0
+    description: Mean of the numeric results only. With censored results present it is not the mean of the biomarker.
+  median_of_numeric:
+    type: DOUBLE
+    nullable: true
+    phi: none
+    min: 0
+    description: Median of the numeric results only.
+  data_through:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+    description: The newest arrival among the results this row counts.
+volume:
+  min_rows: 10
+  max_rows: 500

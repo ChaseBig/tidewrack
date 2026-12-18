@@ -1,0 +1,22 @@
+# The dbt project around the generated models/schema.yml. `make data-dbt` builds a warehouse with this
+# repo's pipeline, points the profile at a copy of it and runs `dbt build`: each model is a view over
+# the table the pipeline built, dbt enforces its contract, and every test in schema.yml runs.
+name: lab_results_data
+version: "1.0"
+config-version: 2
+profile: lab_results_data
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+packages-install-path: dbt_packages
+target-path: target
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  lab_results_data:
+    +materialized: view
+
+vars:
+  # The time freshness is measured from. The synthetic feed's timestamps do not move with the wall
+  # clock, so `make data-dbt` passes the time its build is stamped against; a live run omits it.
+  as_of: null

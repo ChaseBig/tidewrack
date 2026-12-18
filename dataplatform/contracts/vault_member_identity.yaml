@@ -1,0 +1,33 @@
+# Contract for vault_member_identity. dataplatform/contract_checks.py turns it into checks and monitors.
+#
+# The crosswalk from the hashed member key back to a person. dataplatform/policy.py fails the build
+# when a silver or gold column changes with any column here.
+table: vault_member_identity
+layer: vault
+tier: internal
+owner: privacy-engineering
+description: One row per member with the identifiers the hashed member key stands for. Read by no silver or gold table.
+key:
+- member_key
+columns:
+  member_key:
+    type: VARCHAR
+    nullable: false
+    phi: hashed
+    pattern: ^[0-9a-f]{64}$
+  member_id:
+    type: VARCHAR
+    nullable: false
+    phi: identifier
+    references: bronze_members.member_id
+  patient_identifier:
+    type: VARCHAR
+    nullable: false
+    phi: direct
+  email:
+    type: VARCHAR
+    nullable: false
+    phi: direct
+volume:
+  min_rows: 5
+  max_rows: 1000

@@ -1,0 +1,2 @@
+# The ORU^R01 fixtures are the bytes a lab sends: segments end in CR or CRLF, and git must keep them as written.
+*.hl7 -text

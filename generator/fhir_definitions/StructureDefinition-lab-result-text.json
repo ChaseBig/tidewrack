@@ -1,0 +1,53 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "lab-result-text",
+  "url": "https://fhir.tidewrack.example/StructureDefinition/lab-result-text",
+  "version": "1.0.0",
+  "name": "LabResultText",
+  "title": "Lab result text",
+  "status": "active",
+  "description": "The result exactly as the member app serves it in testResult, on an Observation whose value is a Quantity. A JSON number cannot keep a comparator's spelling (\"> OR = 60\"), a label after it (\"<0.8 NEG\") or trailing zeros (\"2.10\"), and this text can.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "Observation.value[x]"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "The lab's result text, verbatim",
+        "definition": "The result exactly as the member app serves it in testResult, on an Observation whose value is a Quantity. A JSON number cannot keep a comparator's spelling (\"> OR = 60\"), a label after it (\"<0.8 NEG\") or trailing zeros (\"2.10\"), and this text can.",
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://fhir.tidewrack.example/StructureDefinition/lab-result-text"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+Test run for Imaging.Tests.dll (.NETCoreApp,Version=v10.0)
+The following Tests are available:
+    Imaging.Tests.AnswerKeyTests.Studies_match_the_answer_key(memberId: "m1")
+    Imaging.Tests.AnswerKeyTests.Findings_appear_only_on_final_studies
+    Imaging.Tests.ChaosTests.Slow_mode_waits
+    Imaging.Tests.ChaosTests.Timed_out
+    Imaging.Tests.ProviderContractTests.Provider_honours_the_member_gateway_contract

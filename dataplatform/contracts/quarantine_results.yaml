@@ -1,0 +1,56 @@
+# Contract for quarantine_results. dataplatform/contract_checks.py turns it into checks and monitors.
+table: quarantine_results
+layer: silver
+tier: internal
+owner: lab-integrations
+description: Result deliveries silver set aside, one row each with the reason. A row here is in no other silver or gold table.
+key:
+- message_id
+- result_id
+- body
+row_label:
+- message_id
+- result_id
+- reason
+columns:
+  message_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  result_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  body:
+    type: VARCHAR
+    nullable: false
+    phi: hashed
+    pattern: ^[0-9a-f]{64}$
+    description: SHA-256 of the delivered record without its arrival stamp. Two rows with one message id and two bodies are the two things that id was sent with.
+  reason:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - message_id_reused
+    - dimension_not_unique
+    - unknown_biomarker_code
+    - unknown_requisition
+    - member_mismatch
+    - version_conflict
+    description: message_id_reused is one message id delivered with more than one body; every body is set aside, because nothing in the data says which one the lab sent. dimension_not_unique is a delivery that matched more than one row of a table it is joined to, a member, an order, a catalogue biomarker or its range for the member's sex, as a change-data-capture update delivered beside the row it updates would; that table's own checks name which. unknown_biomarker_code and unknown_requisition name a code or order bronze does not hold. member_mismatch is a result filed under a member other than its requisition's. version_conflict is a second message for a version, the current one or any earlier one, that states another order, code, sub-id, value, unit, flag, reference range or draw time than the message that stands for that version.
+  requisition_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  biomarker_code:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  ingested_at:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+volume:
+  min_rows: 0
+  max_rows: 100000

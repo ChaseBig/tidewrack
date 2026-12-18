@@ -1,0 +1,10 @@
+# DuckDB stands in for Databricks. LRTF_WAREHOUSE is a warehouse file the pipeline built; the models
+# are views in the `dbt` schema beside the built tables in `main`.
+lab_results_data:
+  target: built
+  outputs:
+    built:
+      type: duckdb
+      path: "{{ env_var('LRTF_WAREHOUSE') }}"
+      schema: dbt
+      threads: 4

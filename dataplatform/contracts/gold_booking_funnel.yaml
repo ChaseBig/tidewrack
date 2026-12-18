@@ -1,0 +1,45 @@
+# Contract for gold_booking_funnel. dataplatform/contract_checks.py turns it into checks and monitors.
+table: gold_booking_funnel
+layer: gold
+tier: internal
+owner: growth-analytics
+description: Members and events at each step from viewing a result to booking a draw.
+key:
+- stage
+# An aggregate is restated when a newer record reaches it.
+revision:
+- data_through
+columns:
+  stage:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - viewed_result
+    - opened_ai_summary
+    - started_booking
+    - completed_booking
+  step:
+    type: INTEGER
+    nullable: false
+    phi: none
+    min: 1
+    max: 4
+  members:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+  events:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+  data_through:
+    type: TIMESTAMP
+    nullable: true
+    phi: none
+    description: The newest event this row counts. Null for a stage no member has reached.
+volume:
+  min_rows: 4
+  max_rows: 4

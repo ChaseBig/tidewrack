@@ -1,0 +1,12 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "quest-result-code",
+  "url": "https://fhir.tidewrack.example/CodeSystem/quest-result-code",
+  "version": "1.0.0",
+  "name": "QuestResultCode",
+  "title": "Quest result code",
+  "status": "active",
+  "description": "Quest's own result codes as the member app carries them in questBiomarkerId and biomarkerLabCodes.externalCode. They are the lab's local codes, not LOINC; the codes are Quest's and are not listed here.",
+  "caseSensitive": true,
+  "content": "not-present"
+}

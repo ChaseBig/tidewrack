@@ -1,0 +1,68 @@
+# Contract for bronze_requisitions. dataplatform/contract_checks.py turns it into checks and monitors.
+table: bronze_requisitions
+layer: bronze
+tier: internal
+owner: lab-integrations
+description: Lab orders as the feed sends them.
+key:
+- requisition_id
+raw_record: raw
+columns:
+  requisition_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  member_id:
+    type: VARCHAR
+    nullable: false
+    phi: identifier
+    references: bronze_members.member_id
+  status:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - PENDING
+    - IN_PROGRESS
+    - RESULTED
+    - REVIEWED
+  type:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - ANNUAL
+    - ADDONS_REQUISITION
+    - FOLLOW_UP
+  created_at:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*Z$
+  visit_at:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*Z$
+    description: When the member's blood was drawn, as the visit records it. The lab states the same moment on each result, and silver compares the two.
+  visit_utc_offset_minutes:
+    type: INTEGER
+    nullable: false
+    phi: none
+    min: -720
+    max: 840
+    description: How far the clock at the place of the visit was from UTC at that moment, from the booking, which knows where the visit was. It is the partner's own record of the zone, and silver reads the calendar day of a draw with it, never with the offset the lab integration filed.
+  ordered_results:
+    type: INTEGER
+    nullable: false
+    phi: none
+    min: 1
+    description: How many results the order asks the lab for.
+  raw:
+    type: VARCHAR
+    nullable: false
+    phi: identifier
+    description: The requisition record as received, every field included.
+volume:
+  min_rows: 5
+  max_rows: 5000

@@ -1,0 +1,96 @@
+# Contract for silver_events. dataplatform/contract_checks.py turns it into checks and monitors.
+table: silver_events
+layer: silver
+tier: internal
+owner: product-analytics
+description: One row per product event.
+key:
+- event_id
+rules:
+  # A client whose clock runs ahead stamps an event after the moment the collector received it.
+  sent_before_it_was_received: occurred_at <= received_at
+consistent_with:
+  # A member views only their own results. A view filed under another member is a shared device whose session was not
+  # reset, or a client that sent the wrong member's key; either way the event joins the wrong person.
+  viewed_result_is_the_members:
+    table: silver_results
+    join:
+    - result_id
+    expect: this.member_key = other.member_key
+reconciles_with:
+  # The funnel's last step needs its earlier one: a booking completed by a member who never started one is a client that
+  # sent a completion twice under new ids, or an event filed under the wrong member. It compares the clients' own clocks,
+  # so a completion sent from a second device whose clock runs behind the first's fails it.
+  booking_completed_after_booking_started:
+    table: silver_events
+    join:
+    - member_key
+    expect: this.event <> 'booking_completed' OR count(other.event_id) FILTER (WHERE other.event = 'booking_started' AND other.occurred_at <= this.occurred_at) > 0
+unique:
+  # A client that retries under a new event id sends the same member, event, instant and properties twice.
+  member_event_instant:
+  - member_key
+  - event
+  - occurred_at
+  - properties
+columns:
+  event_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  event:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - result_viewed
+    - booking_started
+    - booking_completed
+    - ai_summary_opened
+  version:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^[0-9]+\.[0-9]+$
+  member_key:
+    type: VARCHAR
+    nullable: false
+    phi: hashed
+    pattern: ^[0-9a-f]{64}$
+  occurred_at:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+  received_at:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+  surface:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    allowed:
+    - web
+    - ios
+    - android
+  result_id:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    description: The result a result_viewed event is about, read from its properties. Null for every other event.
+    # A member can view only a result the platform holds. A view naming any other id joins no result, so the rule that
+    # compares a view's member with its result's has nothing to judge it by.
+    references: silver_results.result_id
+  properties:
+    type: VARCHAR
+    nullable: false
+    phi: none
+volume:
+  min_rows: 100
+  max_rows: 100000
+  max_change: 0.2
+freshness:
+  column: occurred_at
+  max_age_hours: 48
+  min_fresh_rows: 40
+  max_future_skew_minutes: 5

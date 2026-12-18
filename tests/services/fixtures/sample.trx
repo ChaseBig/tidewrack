@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="00000000-0000-0000-0000-000000000001" name="fixture" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult testId="a1" testName="Imaging.Tests.AnswerKeyTests.Studies_match_the_answer_key(memberId: &quot;m1&quot;)" duration="00:00:00.2500000" outcome="Passed" />
+    <UnitTestResult testId="a2" testName="Imaging.Tests.AnswerKeyTests.Findings_appear_only_on_final_studies" duration="00:00:01.5000000" outcome="Failed">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.True() Failure
+Expected: True</Message>
+          <StackTrace>at Imaging.Tests.AnswerKeyTests in HOME/AnswerKeyTests.cs:line 70</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult testId="a3" testName="Imaging.Tests.ChaosTests.Slow_mode_waits" duration="00:00:00" outcome="NotExecuted" />
+    <UnitTestResult testId="a4" testName="Imaging.Tests.ChaosTests.Timed_out" duration="bad" outcome="Timeout" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Imaging.Tests.AnswerKeyTests.Studies_match_the_answer_key(memberId: &quot;m1&quot;)" id="a1">
+      <TestMethod className="Imaging.Tests.AnswerKeyTests" name="Studies_match_the_answer_key" />
+    </UnitTest>
+    <UnitTest name="Imaging.Tests.AnswerKeyTests.Findings_appear_only_on_final_studies" id="a2">
+      <TestMethod className="Imaging.Tests.AnswerKeyTests" name="Findings_appear_only_on_final_studies" />
+    </UnitTest>
+    <UnitTest name="Imaging.Tests.ChaosTests.Slow_mode_waits" id="a3">
+      <TestMethod className="Imaging.Tests.ChaosTests" name="Slow_mode_waits" />
+    </UnitTest>
+  </TestDefinitions>
+</TestRun>

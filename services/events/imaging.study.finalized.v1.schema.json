@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tidewrack:events:imaging.study.finalized:v1",
+  "title": "imaging.study.finalized, version 1",
+  "description": "Published by the imaging service when a radiologist signs a study. A new optional field keeps version 1; removing or renaming a field, or changing a type, needs version 2 and a new file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "type", "eventId", "occurredAt", "studyId", "memberId", "studyVersion", "modality"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "type": {"const": "imaging.study.finalized"},
+    "eventId": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "occurredAt": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "studyId": {"type": "string", "minLength": 1},
+    "memberId": {"type": "string", "minLength": 1},
+    "studyVersion": {"type": "integer", "minimum": 1},
+    "modality": {"enum": ["MR", "CT", "US", "DX"]}
+  }
+}

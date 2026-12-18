@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "booking_started 1.0",
+  "description": "A member began booking a lab draw.",
+  "type": "object",
+  "properties": {
+    "lab_partner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "surface": {
+      "type": "string",
+      "enum": [
+        "web",
+        "ios",
+        "android"
+      ]
+    }
+  },
+  "required": [
+    "lab_partner",
+    "surface"
+  ],
+  "additionalProperties": false
+}

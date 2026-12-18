@@ -1,0 +1,72 @@
+# Contract for silver_requisitions. dataplatform/contract_checks.py turns it into checks and monitors.
+table: silver_requisitions
+layer: silver
+tier: internal
+owner: data-platform
+description: One row per requisition.
+key:
+- requisition_id
+reconciles_with:
+  # An order the lab has not started cannot hold a reported result, and one that is resulted or reviewed holds at least one.
+  status_agrees_with_its_results:
+    table: silver_results
+    join:
+    - requisition_id
+    expect: CASE this.status WHEN 'PENDING' THEN count(other.result_id) FILTER (WHERE NOT other.pending) = 0 WHEN 'IN_PROGRESS' THEN true ELSE count(other.result_id) FILTER (WHERE NOT other.pending) > 0 END
+  # A result the lab never sent, or one silver set aside, leaves the order short. A result the lab added was never ordered.
+  every_ordered_result_arrived:
+    table: silver_results
+    join:
+    - requisition_id
+    expect: this.ordered_results = count(other.result_id) FILTER (WHERE NOT other.added_by_lab)
+columns:
+  requisition_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  member_key:
+    type: VARCHAR
+    nullable: false
+    phi: hashed
+    pattern: ^[0-9a-f]{64}$
+    references: silver_members.member_key
+  status:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - PENDING
+    - IN_PROGRESS
+    - RESULTED
+    - REVIEWED
+  type:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - ANNUAL
+    - ADDONS_REQUISITION
+    - FOLLOW_UP
+  created_at:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+  visit_at:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+  visit_utc_offset_minutes:
+    type: INTEGER
+    nullable: false
+    phi: none
+    min: -720
+    max: 840
+    description: The UTC offset of the clock at the place of the visit, from the booking.
+  ordered_results:
+    type: INTEGER
+    nullable: false
+    phi: none
+    min: 1
+volume:
+  min_rows: 5
+  max_rows: 5000

@@ -1,0 +1,60 @@
+[project]
+name = "tidewrack"
+version = "0.1.0"
+description = "A lab-results application with planted bugs, and the test system that has to catch them"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115", "tzdata>=2024.1", "opentelemetry-api>=1.45,<2", "prometheus-client==0.26.0"]
+
+[project.optional-dependencies]
+# What the API needs to serve requests.
+# The OpenTelemetry SDK and OTLP exporter are used only when an OTEL_* export variable is set (app/tracing.py).
+serve = ["uvicorn>=0.30", "opentelemetry-sdk>=1.45,<2", "opentelemetry-exporter-otlp-proto-http>=1.45,<2"]
+test = ["playwright>=1.56", "pytest>=8", "hypothesis>=6.100", "pytest-cov>=5", "httpx2>=2.16", "schemathesis>=4,<5", "uvicorn>=0.30", "pyyaml>=6", "pact-python>=4.2,<5", "opentelemetry-sdk>=1.45,<2", "opentelemetry-exporter-otlp-proto-http>=1.45,<2", "duckdb>=2.0", "jsonschema-rs>=0.61", "redis>=5", "tree-sitter>=0.27", "tree-sitter-bash>=0.25.1"]
+lint = ["ruff==0.17.6", "mypy==2.4.1"]
+# make mutation. Pinned to the version the Makefile's mutmut options were written and run against.
+mutation = ["mutmut==2.5.1"]
+services = ["uvicorn>=0.30", "httpx2>=2.16", "opentelemetry-sdk>=1.30", "jsonschema_rs>=0.20", "redis>=5"]
+e2e = ["playwright>=1.56", "pytest-playwright>=0.7", "axe-playwright-python>=0.1.8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "e2e: drives the web page in Chromium (needs: pip install -e .[e2e] && playwright install chromium)",
+    "slow_full_catalog: a pooled and a serial run of every planting in both fault catalogs, compared; make test runs it, and -m \"not slow_full_catalog\" leaves it out of a local run",
+]
+
+[tool.coverage.run]
+source = ["oracles", "generator", "app", "quality", "datagen", "dataplatform"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+# B008: FastAPI declares dependencies and query parameters as default arguments.
+# E501: long lines are left to review; most are messages and table rows.
+ignore = ["B008", "E501"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = true
+explicit_package_bases = true
+files = ["app", "oracles", "generator", "datagen", "quality", "scripts", "dataplatform", "services"]
+# `dbt deps` downloads packages here, git-ignored; dbt_date's ships a Python script. mypy walks the folders on disk,
+# so without this a checkout that ran dbt checks one more file than a fresh clone does.
+exclude = ["^dataplatform/emitted/dbt/dbt_packages/"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["oracles*", "generator*", "app*", "quality*", "datagen*", "contracts*", "dataplatform*", "services*"]

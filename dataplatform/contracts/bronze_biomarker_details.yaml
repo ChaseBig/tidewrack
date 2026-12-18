@@ -1,0 +1,61 @@
+# Contract for bronze_biomarker_details. dataplatform/contract_checks.py turns it into checks and monitors.
+#
+# The shape follows the details payload a member app returns beside its biomarker catalog: one row
+# per biomarker and sex, with the lab's reference range as a low and a high bound. A result reaches
+# its row through the lab code, the catalog entry and the member's sex.
+table: bronze_biomarker_details
+layer: bronze
+tier: internal
+owner: clinical-content
+description: The lab's reference range for each biomarker and sex.
+key:
+- detail_id
+raw_record: raw
+unique:
+  # One biomarker with two ranges for one sex would give every result of it two rows in silver.
+  biomarker_and_sex:
+  - biomarker_id
+  - sex
+consistent_with:
+  # A range for every member beside a range for one sex is two ranges for that sex, under two sex values.
+  one_range_for_all_or_one_per_sex:
+    table: bronze_biomarker_details
+    join:
+    - biomarker_id
+    expect: (this.sex = 'All') = (other.sex = 'All')
+columns:
+  detail_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  biomarker_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    references: bronze_biomarkers.biomarker_id
+  sex:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - All
+    - Male
+    - Female
+    description: All when the range is the same for every member.
+  quest_ref_range_low:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    description: The low bound as text. For a range stated in words, the expected word, such as NEGATIVE.
+  quest_ref_range_high:
+    type: VARCHAR
+    nullable: true
+    phi: none
+  raw:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    description: The details record as received, every field included.
+volume:
+  min_rows: 10
+  max_rows: 5000

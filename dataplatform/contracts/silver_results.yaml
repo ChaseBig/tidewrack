@@ -1,0 +1,307 @@
+# Contract for silver_results. dataplatform/contract_checks.py turns it into checks and monitors.
+table: silver_results
+layer: silver
+tier: internal
+owner: data-platform
+description: One row per result at its newest version, in the catalog unit. Lower versions are in silver_results_history.
+key:
+- result_id
+quarantine: quarantine_results
+# A row is restated when the lab sends a message that outranks the one it was read from.
+revision:
+- message_id
+consistent_with:
+  requisition_member:
+    table: silver_requisitions
+    join:
+    - requisition_id
+    expect: this.member_key = other.member_key
+  # The lab states when the blood was drawn; so does the visit. A draw date that moved in the lab's feed differs from the visit's.
+  # Both are compared as calendar days where the visit took place: in UTC an evening draw in a US zone falls on the next day, and
+  # a visit and a draw minutes apart across UTC midnight would be two days. The zone is the booking's, a second source: the
+  # offset the lab integration filed with the draw is not read here, so an integration that misreads a time cannot move both sides.
+  drawn_on_the_day_of_the_visit:
+    table: silver_requisitions
+    join:
+    - requisition_id
+    expect: CAST(this.drawn_at + to_minutes(other.visit_utc_offset_minutes) AS DATE) = CAST(other.visit_at + to_minutes(other.visit_utc_offset_minutes) AS DATE)
+  # Blood is drawn at the visit, not before the member checks in. A local time read in the wrong zone lands hours early or late;
+  # late is seen by the rule above once it crosses midnight and by the next one, and early is seen here.
+  drawn_no_earlier_than_the_visit:
+    table: silver_requisitions
+    join:
+    - requisition_id
+    expect: this.drawn_at >= other.visit_at
+  # The draw is the moment of the visit, so the two instants are near: within two hours either way. A local time read in the
+  # wrong zone is off by the whole hours between two zones, two or more between US zones and UTC. The rule compares instants and
+  # never the offset the lab wrote: a lab may write the same moment in UTC (+0000) or in its own zone, and both are right. An
+  # error of one hour, as between two neighbouring US zones, stays inside the window; read early it is caught by the rule above.
+  drawn_within_two_hours_of_the_visit:
+    table: silver_requisitions
+    join:
+    - requisition_id
+    expect: this.drawn_at BETWEEN other.visit_at - to_hours(2) AND other.visit_at + to_hours(2)
+  # Seen from this table, the rule silver_results_history states from its side: no kept version outranks the current one.
+  newest_version:
+    table: silver_results_history
+    join:
+    - result_id
+    expect: other.result_version < this.result_version
+  # A final stamped after its own correction, or a partial after its final, is a lab clock or a status that cannot be trusted.
+  no_lower_version_was_issued_later:
+    table: silver_results_history
+    join:
+    - result_id
+    expect: other.lab_reported_at <= this.lab_reported_at
+  # The catalog says which unit an assay reports in, and which SI unit a second lab may use for it.
+  unit_is_the_biomarkers:
+    table: bronze_biomarkers
+    join:
+    - biomarker
+    expect: this.lab_unit IS NULL OR this.lab_unit = other.unit OR this.lab_unit = other.si_unit
+  # The value is the lab's own number, times the catalog's factor when the lab reported in the SI unit. A factor written into the pipeline fails here.
+  value_is_the_lab_number_in_the_catalog_unit:
+    table: bronze_biomarkers
+    join:
+    - biomarker
+    expect: this.result_kind <> 'numeric' OR abs(this.value - TRY_CAST(this.result_text AS DOUBLE) * CASE WHEN this.lab_unit = other.si_unit THEN other.si_factor ELSE 1 END) < 0.000001
+  # A plain number lies inside the span the assay measures. A decimal point lost on a mid-range value lands outside it.
+  number_is_one_the_assay_measures:
+    table: bronze_biomarkers
+    join:
+    - biomarker
+    expect: this.result_kind <> 'numeric' OR this.value BETWEEN other.measuring_low AND other.measuring_high
+  # Text that is not a number must be a word this assay reports. NEGATIVE under a glucose code, nan and 17.5 H are not.
+  qualitative_text_is_one_the_assay_reports:
+    table: bronze_biomarkers
+    join:
+    - biomarker
+    expect: this.result_kind <> 'qualitative' OR contains(other.qualitative_values, '"' || this.result_text || '"')
+  # A censored value is one this assay reports at an end of its measuring range. <0.2 moved a decimal place to <2 is not.
+  censored_value_is_one_the_assay_reports:
+    table: bronze_biomarkers
+    join:
+    - biomarker
+    expect: this.result_kind NOT IN ('censored_low', 'censored_high') OR contains(other.censored_values, '"' || this.result_text || '"')
+  # The range the lab printed is the catalog's range for this biomarker and this member's sex. A lab that printed it in the
+  # SI unit rounded it there, so its bounds, converted back, equal the catalog's at the catalog's own decimal places.
+  range_is_the_catalogs_for_this_sex:
+    table: bronze_biomarker_details
+    join:
+    - detail_id
+    expect: >-
+      CASE WHEN this.lab_unit IS NOT DISTINCT FROM this.unit
+        THEN this.range_low IS NOT DISTINCT FROM TRY_CAST(other.quest_ref_range_low AS DOUBLE)
+          AND this.range_high IS NOT DISTINCT FROM TRY_CAST(other.quest_ref_range_high AS DOUBLE)
+        ELSE round(this.range_low, CAST(length(regexp_extract(other.quest_ref_range_low, '\.([0-9]+)$', 1)) AS INTEGER)) IS NOT DISTINCT FROM TRY_CAST(other.quest_ref_range_low AS DOUBLE)
+          AND round(this.range_high, CAST(length(regexp_extract(other.quest_ref_range_high, '\.([0-9]+)$', 1)) AS INTEGER)) IS NOT DISTINCT FROM TRY_CAST(other.quest_ref_range_high AS DOUBLE)
+      END
+      AND this.range_word IS NOT DISTINCT FROM CASE WHEN TRY_CAST(other.quest_ref_range_low AS DOUBLE) IS NULL THEN other.quest_ref_range_low END
+rules:
+  # The lab sends no version number. Silver derives one from the status and the report time; the integration's own
+  # number is a cross-check. A correction numbered below its final, or one left at the final's number, fails here.
+  version_agrees_with_the_integration: result_version = integration_version
+  # A censored bound or a word is not a measurement: only a numeric result has a value, and every numeric result has one.
+  value_exactly_when_numeric: (value IS NOT NULL) = (result_kind = 'numeric')
+  pending_is_a_kind: pending = (result_kind = 'pending')
+  # A partial is the lab saying a result is on its way. One that carries a value would show a member a preliminary number.
+  only_a_partial_has_no_value: (result_status = 'partial') = pending
+  # The lab flags a result exactly when it lies outside the range the lab printed beside it. A result it cannot place
+  # against that range, and one with no range, carries no flag; a pending result carries none at all.
+  lab_flag_agrees_with_its_range: CASE WHEN pending THEN out_of_range IS NULL ELSE out_of_range = (range_call = 'outside') END
+  drawn_before_reported: drawn_at <= lab_reported_at
+  reported_before_it_arrived: lab_reported_at <= ingested_at
+unique:
+  # A correction sent under a new result id would put one lab observation here twice.
+  lab_observation:
+  - requisition_id
+  - biomarker
+  - observation_sub_id
+columns:
+  result_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  requisition_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    references: silver_requisitions.requisition_id
+  member_key:
+    type: VARCHAR
+    nullable: false
+    phi: hashed
+    pattern: ^[0-9a-f]{64}$
+  biomarker:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  observation_sub_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  message_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    description: The message this row was read from, so every value here can be traced to one bronze record.
+  result_version:
+    type: BIGINT
+    nullable: false
+    phi: none
+    min: 0
+    description: Derived from what the lab sent. 0 for a partial, 1 for the final, and one more for each later report time among the corrections.
+  integration_version:
+    type: INTEGER
+    nullable: true
+    phi: none
+    description: The number the integration gave this message. A cross-check only; nothing is ordered by it.
+  result_status:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - partial
+    - final
+    - corrected
+  result_text:
+    type: VARCHAR
+    nullable: true
+    phi: none
+  result_kind:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - numeric
+    - censored_low
+    - censored_high
+    - qualitative
+    - pending
+    description: How result_text reads. censored_low is a value below what the lab reports, such as <5 or <=5; censored_high is above, such as >200.
+  lab_unit:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    description: The unit as the lab sent it. Null where the lab sent none.
+  unit:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    description: The catalog unit when the lab sent the SI unit; otherwise the unit as sent.
+    allowed:
+    - mg/dL
+    - mg/L
+    - '%'
+    - mIU/L
+    - ng/mL
+    - U/L
+    - ng/dL
+    - U
+    - /HPF
+    - mmol/L
+    - Thousand/uL
+  value:
+    type: DOUBLE
+    nullable: true
+    phi: none
+    min: 0
+    max: 100000
+    description: The number in the catalog unit when result_kind is numeric. Null for every other kind; a censored bound is never stored here.
+    distribution:
+      as: number
+      by: biomarker
+      max_null_share_delta: 0.05
+      max_mean_shift_se: 4
+      # A result both versions hold is the same blood. A team would set this per assay from the lab's allowable error.
+      max_paired_shift: 0.05
+      # How many of a biomarker's paired values may move beyond that limit, beside one value always. A tenth lets a declared
+      # fix of a few misread values through and sees a shift on one lab's half of a biomarker; a shift on a tenth or fewer of
+      # them, one analyser among more than ten, passes at any size.
+      max_paired_moved_share: 0.1
+  out_of_range:
+    type: BOOLEAN
+    nullable: true
+    phi: none
+    distribution:
+      as: category
+      by: biomarker
+      max_null_share_delta: 0.05
+      max_psi: 0.1
+  pending:
+    type: BOOLEAN
+    nullable: false
+    phi: none
+  reference_range:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    description: The range as the lab printed it, free text. Null where the lab printed none.
+  range_low:
+    type: DOUBLE
+    nullable: true
+    phi: none
+    description: The low bound read from reference_range, in the catalog unit as value is. Null for a range with no low bound, a range in words, and no range.
+  range_high:
+    type: DOUBLE
+    nullable: true
+    phi: none
+  range_word:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    description: The expected word of a range stated in words, such as NEGATIVE or YELLOW.
+  range_call:
+    type: VARCHAR
+    nullable: true
+    phi: none
+    allowed:
+    - inside
+    - outside
+    - unknown
+    description: Where the result lies against reference_range. unknown when the two cannot be compared, as for <66.3 against 65 - 99, a word against a numeric range, or no range. Null while pending.
+  detail_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    references: bronze_biomarker_details.detail_id
+    description: The catalog's range row for this biomarker and the member's sex.
+  drawn_at:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+  drawn_utc_offset_minutes:
+    type: INTEGER
+    nullable: false
+    phi: none
+    description: How far the clock where the blood was drawn stood from UTC, in minutes, as bronze files it. drawn_at plus this many minutes is the local time of the draw.
+  added_by_lab:
+    type: BOOLEAN
+    nullable: false
+    phi: none
+    description: True for a result the lab added to the order, as a reflex test is. It is a result of the requisition like any other and is counted as one; the order's own count of what it asked for leaves it out.
+  lab_reported_at:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+  ingested_at:
+    type: TIMESTAMP
+    nullable: false
+    phi: none
+volume:
+  min_rows: 500
+  max_rows: 100000
+  max_change: 0.2
+freshness:
+  column: ingested_at
+  max_age_hours: 24
+  min_fresh_rows: 150
+  max_future_skew_minutes: 5
+# A result still pending five days after its draw is one whose final the lab sent and the platform never received, or a
+# specimen the lab never ran. The lab of this feed sends a final 30 hours after the draw and the results it holds back on
+# a later delivery; at each build of the feed the oldest result still pending was drawn 112 hours before. A team would set
+# this per assay from the turnaround the lab states for it.
+overdue:
+  where: pending
+  column: drawn_at
+  max_age_hours: 120

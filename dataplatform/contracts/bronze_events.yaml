@@ -1,0 +1,63 @@
+# Contract for bronze_events. dataplatform/contract_checks.py turns it into checks and monitors.
+table: bronze_events
+layer: bronze
+tier: internal
+owner: product-analytics
+description: Product events the tracking client accepted, retries included.
+key: []
+row_label:
+- event_id
+raw_record: raw
+columns:
+  event_id:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  event:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    allowed:
+    - result_viewed
+    - booking_started
+    - booking_completed
+    - ai_summary_opened
+  version:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^[0-9]+\.[0-9]+$
+  member_key:
+    type: VARCHAR
+    nullable: false
+    phi: hashed
+    pattern: ^[0-9a-f]{64}$
+  occurred_at:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*Z$
+  received_at:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*Z$
+    description: When the collector received the event. occurred_at is the client's clock; this one is the platform's.
+  properties:
+    type: VARCHAR
+    nullable: false
+    phi: none
+  raw:
+    type: VARCHAR
+    nullable: false
+    phi: none
+    description: The event record as received, every field included.
+volume:
+  min_rows: 100
+  max_rows: 100000
+  max_change: 0.2
+freshness:
+  column: occurred_at
+  max_age_hours: 48
+  min_fresh_rows: 40
+  max_future_skew_minutes: 5

@@ -1,0 +1,33 @@
+# The UCUM codes the FHIR export may write (generator/fhir_units.py), one per line, then a tab and the UCUM
+# atoms and prefixes it is built from, as the UCUM specification names them (https://ucum.org/ucum, version 2.2).
+# quality/fhir_validate.py reports a Quantity whose system is UCUM and whose code is not on this list.
+# `make fhir-validate-hl7` checks each written code a second way: the HL7 validator parses UCUM with its own copy of
+# ucum-essence.xml.
+%	percent (%)
+/[HPF]	1 divided by high power field ([HPF])
+/[LPF]	1 divided by low power field ([LPF])
+10*3/uL	the factor 10*3, per micro (u) litre (L)
+10*6/uL	the factor 10*6, per micro (u) litre (L)
+Ao	Angstrom (Ao)
+U/L	enzyme unit (U) per litre (L)
+[IU]/mL	international unit ([IU]) per milli (m) litre (L)
+fL	femto (f) litre (L)
+g/dL	gram (g) per deci (d) litre (L)
+m[IU]/L	milli (m) international unit ([IU]) per litre (L)
+m[IU]/mL	milli (m) international unit ([IU]) per milli (m) litre (L)
+mL/min/{1.73_m2}	milli (m) litre (L) per minute (min), per the annotation {1.73_m2}
+mg/L	milli (m) gram (g) per litre (L)
+mg/dL	milli (m) gram (g) per deci (d) litre (L)
+mm/h	milli (m) metre (m) per hour (h)
+mmol/L	milli (m) mole (mol) per litre (L)
+ng/dL	nano (n) gram (g) per deci (d) litre (L)
+ng/mL	nano (n) gram (g) per milli (m) litre (L)
+nmol/L	nano (n) mole (mol) per litre (L)
+pg	pico (p) gram (g)
+pg/mL	pico (p) gram (g) per milli (m) litre (L)
+u[IU]/mL	micro (u) international unit ([IU]) per milli (m) litre (L)
+ug/L	micro (u) gram (g) per litre (L)
+ug/dL	micro (u) gram (g) per deci (d) litre (L)
+ug/mL	micro (u) gram (g) per milli (m) litre (L)
+umol/L	micro (u) mole (mol) per litre (L)
+{cells}/uL	the annotation {cells}, per micro (u) litre (L)

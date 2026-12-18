@@ -1,0 +1,52 @@
+.hypothesis/
+.pytest_cache/
+__pycache__/
+*.egg-info/
+.coverage
+.venv/
+.venv-mitm/
+# Never commit real member data
+*.jsonl
+coverage.json
+junit*.xml
+
+# Local secrets and run output
+.env
+.env.*
+!.env.example
+perf-summary.json
+test-results/
+mutants/
+fault-demo.json
+critical-fault-demo.json
+release-report.md
+agent-eval.md
+mutation-report.txt
+mutation-survivors.txt
+.mutmut-cache
+html/
+failure-evidence/
+metrics-report.md
+metrics-data/
+target-report*.json
+mutation-diff.md
+flake-events*.json
+*.duckdb
+.dataplatform/
+data-faults.json
+delivery-faults.json
+data-diff.md
+# Multi-service run output (docs/multi-service.md)
+imaging-verification.json
+services-fault-demo.json
+can-i-deploy*.json
+.contract-broker/
+services-perf-summary.json
+# Full adversarial review reports (the pull request description has the summary)
+review/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+.claude/settings.local.json
+# The HL7 FHIR validator jar `make fhir-validator` downloads
+.fhir-validator/

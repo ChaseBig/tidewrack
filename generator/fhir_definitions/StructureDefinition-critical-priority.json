@@ -1,0 +1,55 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "critical-priority",
+  "url": "https://fhir.tidewrack.example/StructureDefinition/critical-priority",
+  "version": "1.0.0",
+  "name": "CriticalPriority",
+  "title": "Critical priority",
+  "status": "active",
+  "description": "The priority (1 or 2) of the critical tier of the provider's biomarker details that the result's value lies in. The interpretation code says critical (HH, LL, AA) only where the lab also flagged the result out of range; this extension says which tier.",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "type": "element",
+      "expression": "Observation"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Critical tier: 1 or 2",
+        "definition": "The priority (1 or 2) of the critical tier of the provider's biomarker details that the result's value lies in. The interpretation code says critical (HH, LL, AA) only where the lab also flagged the result out of range; this extension says which tier.",
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "https://fhir.tidewrack.example/StructureDefinition/critical-priority"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "integer"
+          }
+        ],
+        "minValueInteger": 1,
+        "maxValueInteger": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+# Units as the lab prints them that are not valid UCUM. UcumCheck.java requires each to fail, which is why
+# generator/fhir_units.py writes another code for them (or none).
+mIU/L
+mIU/mL
+uIU/mL
+IU/mL
+mcg/dL
+mcg/L
+Thousand/uL
+Million/uL
+cells/uL
+Angstrom
+mL/min/1.73m2
+/HPF
+/LPF
+mg/dL (calc)
+% by wt
+Pattern
+SD
