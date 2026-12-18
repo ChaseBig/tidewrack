@@ -44,3 +44,7 @@ make demo     # switches on each app bug in turn and names the check that caught
 ## Status
 
 Work in progress. The repository was cut down from a larger private one, and some tests still refer to parts that were left out.
+
+## License
+
+[MIT](LICENSE)

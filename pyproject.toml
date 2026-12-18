@@ -2,6 +2,7 @@
 name = "tidewrack"
 version = "0.1.0"
 description = "A lab-results application with planted bugs, and the test system that has to catch them"
+license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = ["fastapi>=0.115", "tzdata>=2024.1", "opentelemetry-api>=1.45,<2", "prometheus-client==0.26.0"]
 
